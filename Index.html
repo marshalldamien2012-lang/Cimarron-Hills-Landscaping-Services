@@ -1,0 +1,3273 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pricing Calculator - Lawn Care Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#10b981',
+                        secondary: '#059669',
+                        accent: '#34d399'
+                    }
+                }
+            }
+        }
+    </script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        /* Zoom container styles */
+        .zoom-container {
+            transform-origin: center center;
+            transition: transform 0.3s ease;
+            will-change: transform;
+        }
+        
+        /* Prevent text selection during zoom */
+        .zoom-container.zooming {
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+        
+        /* Zoom controls */
+        .zoom-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .zoom-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.9);
+            color: white;
+            border: none;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .zoom-btn:hover {
+            background: rgba(16, 185, 129, 1);
+            transform: scale(1.1);
+        }
+        
+        .zoom-btn:active {
+            transform: scale(0.95);
+        }
+        
+        .zoom-reset {
+            font-size: 14px;
+            width: 60px;
+            height: 30px;
+            border-radius: 15px;
+            background: rgba(71, 85, 105, 0.9);
+        }
+        
+        .zoom-reset:hover {
+            background: rgba(71, 85, 105, 1);
+        }
+        
+        /* Zoom indicator */
+        .zoom-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            backdrop-filter: blur(10px);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        
+        .zoom-indicator.show {
+            opacity: 1;
+        }
+        
+        /* Mobile touch feedback */
+        @media (max-width: 768px) {
+            .zoom-controls {
+                bottom: 80px;
+                right: 15px;
+            }
+            
+            .zoom-btn {
+                width: 45px;
+                height: 45px;
+                font-size: 20px;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 min-h-screen"><!-- Zoom Controls -->
+  <div class="zoom-controls"><button class="zoom-btn" onclick="zoomIn()" title="Zoom In">+</button> <button class="zoom-btn" onclick="zoomOut()" title="Zoom Out">−</button> <button class="zoom-btn zoom-reset" onclick="resetZoom()" title="Reset Zoom">1x</button>
+  </div><!-- Zoom Indicator -->
+  <div class="zoom-indicator" id="zoom-indicator">
+   100%
+  </div><!-- Main Content Wrapper with Zoom -->
+  <div class="zoom-container" id="zoom-container">
+   <div class="container mx-auto px-4 py-8"><!-- Header -->
+    <div class="text-center mb-12">
+     <h1 id="site-title" class="text-4xl md:text-5xl font-bold text-white mb-4"><span class="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent"> Yard &amp; Auto Care </span></h1>
+     <p id="site-description" class="text-slate-300 text-lg">Get an instant quote for lawn care and car cleaning services</p>
+    </div><!-- Calculator Card -->
+    <div class="max-w-4xl mx-auto">
+     <div class="bg-white/10 backdrop-blur-lg rounded-3xl shadow-2xl border border-white/20 overflow-hidden"><!-- Service Selection -->
+      <div class="p-8 border-b border-white/10">
+       <h2 class="text-2xl font-bold text-white mb-6 flex items-center"><span class="w-8 h-8 bg-primary rounded-full flex items-center justify-center mr-3 text-sm font-bold">1</span> Select Your Service</h2>
+       <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="relative"><input type="radio" id="mowing" name="service" value="mowing" class="peer sr-only"> <label for="mowing" class="block p-6 bg-slate-800/50 rounded-xl border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+          <div class="flex items-center justify-between">
+           <div>
+            <h3 id="service-mowing-title" class="text-white font-semibold text-lg">🌱 Mowing Only</h3>
+            <p id="service-mowing-desc" class="text-slate-300 text-sm mt-1">Lawn mowing service</p>
+           </div>
+           <div class="w-5 h-5 border-2 border-slate-400 rounded-full peer-checked:border-primary peer-checked:bg-primary flex items-center justify-center">
+            <div class="w-2 h-2 bg-white rounded-full opacity-0 peer-checked:opacity-100"></div>
+           </div>
+          </div></label>
+        </div>
+        <div class="relative"><input type="radio" id="weeding" name="service" value="weeding" class="peer sr-only"> <label for="weeding" class="block p-6 bg-slate-800/50 rounded-xl border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+          <div class="flex items-center justify-between">
+           <div>
+            <h3 id="service-weeding-title" class="text-white font-semibold text-lg">🌾 Weeding Only</h3>
+            <p id="service-weeding-desc" class="text-slate-300 text-sm mt-1">Weed removal service</p>
+           </div>
+           <div class="w-5 h-5 border-2 border-slate-400 rounded-full peer-checked:border-primary peer-checked:bg-primary flex items-center justify-center">
+            <div class="w-2 h-2 bg-white rounded-full opacity-0 peer-checked:opacity-100"></div>
+           </div>
+          </div></label>
+        </div>
+        <div class="relative"><input type="radio" id="mowing-weeding" name="service" value="mowing-weeding" class="peer sr-only" checked> <label for="mowing-weeding" class="block p-6 bg-slate-800/50 rounded-xl border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+          <div class="flex items-center justify-between">
+           <div>
+            <h3 id="service-mowing-weeding-title" class="text-white font-semibold text-lg">🌿 Mowing + Weeding</h3>
+            <p id="service-mowing-weeding-desc" class="text-slate-300 text-sm mt-1">Complete lawn care package</p>
+           </div>
+           <div class="w-5 h-5 border-2 border-slate-400 rounded-full peer-checked:border-primary peer-checked:bg-primary flex items-center justify-center">
+            <div class="w-2 h-2 bg-white rounded-full opacity-0 peer-checked:opacity-100"></div>
+           </div>
+          </div></label>
+        </div>
+        <div class="relative"><input type="radio" id="car-cleaning" name="service" value="car-cleaning" class="peer sr-only"> <label for="car-cleaning" class="block p-6 bg-slate-800/50 rounded-xl border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+          <div class="flex items-center justify-between">
+           <div>
+            <h3 id="service-car-cleaning-title" class="text-white font-semibold text-lg">🚗 Car Cleaning</h3>
+            <p id="service-car-cleaning-desc" class="text-slate-300 text-sm mt-1">Pressure washer car cleaning</p>
+           </div>
+           <div class="w-5 h-5 border-2 border-slate-400 rounded-full peer-checked:border-primary peer-checked:bg-primary flex items-center justify-center">
+            <div class="w-2 h-2 bg-white rounded-full opacity-0 peer-checked:opacity-100"></div>
+           </div>
+          </div></label>
+        </div>
+        <div class="relative"><input type="radio" id="weeding-car" name="service" value="weeding-car" class="peer sr-only"> <label for="weeding-car" class="block p-6 bg-slate-800/50 rounded-xl border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+          <div class="flex items-center justify-between">
+           <div>
+            <h3 id="service-weeding-car-title" class="text-white font-semibold text-lg">🌾🚗 Weeding + Car</h3>
+            <p id="service-weeding-car-desc" class="text-slate-300 text-sm mt-1">Weeding and car cleaning combo</p>
+           </div>
+           <div class="w-5 h-5 border-2 border-slate-400 rounded-full peer-checked:border-primary peer-checked:bg-primary flex items-center justify-center">
+            <div class="w-2 h-2 bg-white rounded-full opacity-0 peer-checked:opacity-100"></div>
+           </div>
+          </div></label>
+        </div>
+        <div class="relative"><input type="radio" id="mowing-car" name="service" value="mowing-car" class="peer sr-only"> <label for="mowing-car" class="block p-6 bg-slate-800/50 rounded-xl border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+          <div class="flex items-center justify-between">
+           <div>
+            <h3 id="service-mowing-car-title" class="text-white font-semibold text-lg">🌱🚗 Mowing + Car</h3>
+            <p id="service-mowing-car-desc" class="text-slate-300 text-sm mt-1">Mowing and car cleaning combo</p>
+           </div>
+           <div class="w-5 h-5 border-2 border-slate-400 rounded-full peer-checked:border-primary peer-checked:bg-primary flex items-center justify-center">
+            <div class="w-2 h-2 bg-white rounded-full opacity-0 peer-checked:opacity-100"></div>
+           </div>
+          </div></label>
+        </div>
+        <div class="relative"><input type="radio" id="full-service" name="service" value="full-service" class="peer sr-only"> <label for="full-service" class="block p-6 bg-slate-800/50 rounded-xl border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+          <div class="flex items-center justify-between">
+           <div>
+            <h3 id="service-full-service-title" class="text-white font-semibold text-lg">🌿🚗 Full Service</h3>
+            <p id="service-full-service-desc" class="text-slate-300 text-sm mt-1">Mowing, weeding &amp; car cleaning</p>
+           </div>
+           <div class="w-5 h-5 border-2 border-slate-400 rounded-full peer-checked:border-primary peer-checked:bg-primary flex items-center justify-center">
+            <div class="w-2 h-2 bg-white rounded-full opacity-0 peer-checked:opacity-100"></div>
+           </div>
+          </div></label>
+        </div>
+        <div class="relative"><input type="radio" id="snow-removal" name="service" value="snow-removal" class="peer sr-only"> <label for="snow-removal" class="block p-6 bg-slate-800/50 rounded-xl border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+          <div class="flex items-center justify-between">
+           <div>
+            <h3 id="service-snow-removal-title" class="text-white font-semibold text-lg">❄️ Snow Removal</h3>
+            <p id="service-snow-removal-desc" class="text-slate-300 text-sm mt-1">Driveway snow clearing</p>
+           </div>
+           <div class="w-5 h-5 border-2 border-slate-400 rounded-full peer-checked:border-primary peer-checked:bg-primary flex items-center justify-center">
+            <div class="w-2 h-2 bg-white rounded-full opacity-0 peer-checked:opacity-100"></div>
+           </div>
+          </div></label>
+        </div>
+       </div>
+      </div><!-- Lawn Size Selection -->
+      <div id="lawn-size-selection" class="p-8 border-b border-white/10 hidden">
+       <h2 class="text-2xl font-bold text-white mb-6 flex items-center"><span class="w-8 h-8 bg-primary rounded-full flex items-center justify-center mr-3 text-sm font-bold">2</span> Choose Lawn Size</h2>
+       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="relative"><input type="radio" id="small" name="lawn-size" value="small" class="peer sr-only" checked> <label for="small" class="block p-4 bg-slate-800/50 rounded-xl border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50 text-center">
+          <div class="text-3xl mb-2">
+           🏠
+          </div><h3 class="text-white font-semibold">Small</h3><p class="text-slate-300 text-xs mt-1">Up to 1000 sq ft</p></label>
+        </div>
+        <div class="relative"><input type="radio" id="medium" name="lawn-size" value="medium" class="peer sr-only"> <label for="medium" class="block p-4 bg-slate-800/50 rounded-xl border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50 text-center">
+          <div class="text-3xl mb-2">
+           🏡
+          </div><h3 class="text-white font-semibold">Medium</h3><p class="text-slate-300 text-xs mt-1">1000-3000 sq ft</p></label>
+        </div>
+        <div class="relative"><input type="radio" id="large" name="lawn-size" value="large" class="peer sr-only"> <label for="large" class="block p-4 bg-slate-800/50 rounded-xl border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50 text-center">
+          <div class="text-3xl mb-2">
+           🏘️
+          </div><h3 class="text-white font-semibold">Large</h3><p class="text-slate-300 text-xs mt-1">3000-5000 sq ft</p></label>
+        </div>
+        <div class="relative"><input type="radio" id="large-plus" name="lawn-size" value="large-plus" class="peer sr-only"> <label for="large-plus" class="block p-4 bg-slate-800/50 rounded-xl border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50 text-center">
+          <div class="text-3xl mb-2">
+           ��
+          </div><h3 class="text-white font-semibold">Large+</h3><p class="text-slate-300 text-xs mt-1">5000+ sq ft</p></label>
+        </div>
+       </div>
+      </div><!-- Vehicle Details (shown when car cleaning is selected) -->
+      <div id="vehicle-details" class="p-8 border-b border-white/10 hidden">
+       <h2 class="text-2xl font-bold text-white mb-6 flex items-center"><span class="w-8 h-8 bg-primary rounded-full flex items-center justify-center mr-3 text-sm font-bold">3</span> Vehicle Details</h2>
+       <div class="grid md:grid-cols-2 gap-8">
+        <div>
+         <h3 class="text-white font-semibold mb-4">Vehicle Type</h3>
+         <div class="space-y-3">
+          <div class="relative"><input type="radio" id="compact-car" name="car-size" value="compact" class="peer sr-only" checked> <label for="compact-car" class="block p-4 bg-slate-800/50 rounded-lg border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+            <div class="flex items-center"><span class="text-2xl mr-3">🚗</span>
+             <div>
+              <div class="text-white font-medium">
+               Compact/Sedan
+              </div>
+              <div class="text-slate-300 text-sm">
+               Cars, hatchbacks, small sedans
+              </div>
+             </div>
+            </div></label>
+          </div>
+          <div class="relative"><input type="radio" id="suv-car" name="car-size" value="suv" class="peer sr-only"> <label for="suv-car" class="block p-4 bg-slate-800/50 rounded-lg border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+            <div class="flex items-center"><span class="text-2xl mr-3">🚙</span>
+             <div>
+              <div class="text-white font-medium">
+               SUV/Pickup Truck
+              </div>
+              <div class="text-slate-300 text-sm">
+               SUVs, pickup trucks, crossovers
+              </div>
+             </div>
+            </div></label>
+          </div>
+          <div class="relative"><input type="radio" id="van-car" name="car-size" value="van" class="peer sr-only"> <label for="van-car" class="block p-4 bg-slate-800/50 rounded-lg border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+            <div class="flex items-center"><span class="text-2xl mr-3">🚐</span>
+             <div>
+              <div class="text-white font-medium">
+               Van/Large Vehicle
+              </div>
+              <div class="text-slate-300 text-sm">
+               Vans, large trucks, RVs
+              </div>
+             </div>
+            </div></label>
+          </div>
+         </div>
+        </div>
+        <div>
+         <h3 class="text-white font-semibold mb-4">Dirt Level</h3>
+         <div class="space-y-3">
+          <div class="relative"><input type="radio" id="light-dirt" name="car-condition" value="light" class="peer sr-only" checked> <label for="light-dirt" class="block p-4 bg-slate-800/50 rounded-lg border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+            <div class="flex items-center"><span class="text-2xl mr-3">✨</span>
+             <div>
+              <div class="text-white font-medium">
+               Light Dirt (Standard)
+              </div>
+              <div class="text-slate-300 text-sm">
+               Regular dust and light grime
+              </div>
+             </div>
+            </div></label>
+          </div>
+          <div class="relative"><input type="radio" id="heavy-dirt" name="car-condition" value="heavy" class="peer sr-only"> <label for="heavy-dirt" class="block p-4 bg-slate-800/50 rounded-lg border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+            <div class="flex items-center"><span class="text-2xl mr-3">��</span>
+             <div>
+              <div class="text-white font-medium">
+               Heavy Dirt (+$10)
+              </div>
+              <div class="text-slate-300 text-sm">
+               Mud, heavy grime, extra cleaning needed
+              </div>
+             </div>
+            </div></label>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div><!-- Snow Removal Options (shown when snow removal is selected) -->
+      <div id="snow-options" class="p-8 border-b border-white/10 hidden">
+       <h2 class="text-2xl font-bold text-white mb-6 flex items-center"><span class="w-8 h-8 bg-primary rounded-full flex items-center justify-center mr-3 text-sm font-bold">2</span> Snow Depth &amp; Conditions</h2>
+       <div class="grid md:grid-cols-2 gap-6">
+        <div>
+         <h3 class="text-white font-semibold mb-4">Snow Depth</h3>
+         <div class="space-y-3">
+          <div class="relative"><input type="radio" id="snow-skim" name="snow-depth" value="skim" class="peer sr-only" checked> <label for="snow-skim" class="block p-4 bg-slate-800/50 rounded-lg border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+            <div class="flex items-center"><span class="text-2xl mr-3">❄️</span>
+             <div>
+              <div class="text-white font-medium">
+               Small Skim ($10)
+              </div>
+              <div class="text-slate-300 text-sm">
+               Light dusting, less than 3 inches
+              </div>
+             </div>
+            </div></label>
+          </div>
+          <div class="relative"><input type="radio" id="snow-half-foot" name="snow-depth" value="half-foot" class="peer sr-only"> <label for="snow-half-foot" class="block p-4 bg-slate-800/50 rounded-lg border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+            <div class="flex items-center"><span class="text-2xl mr-3">🌨️</span>
+             <div>
+              <div class="text-white font-medium">
+               Half Foot or Higher ($15)
+              </div>
+              <div class="text-slate-300 text-sm">
+               6+ inches of snow
+              </div>
+             </div>
+            </div></label>
+          </div>
+          <div class="relative"><input type="radio" id="snow-one-foot" name="snow-depth" value="one-foot" class="peer sr-only"> <label for="snow-one-foot" class="block p-4 bg-slate-800/50 rounded-lg border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+            <div class="flex items-center"><span class="text-2xl mr-3">☃️</span>
+             <div>
+              <div class="text-white font-medium">
+               1 Foot or Higher ($20)
+              </div>
+              <div class="text-slate-300 text-sm">
+               12+ inches of heavy snow
+              </div>
+             </div>
+            </div></label>
+          </div>
+         </div>
+        </div>
+        <div>
+         <h3 class="text-white font-semibold mb-4">Additional Conditions</h3>
+         <div class="space-y-3">
+          <div class="bg-blue-600/20 border border-blue-500/30 rounded-lg p-4 mb-3">
+           <p class="text-blue-200 text-sm font-medium mb-2">⚠️ <strong>Ice Removal Options:</strong></p>
+           <p class="text-blue-200 text-xs">Select the ice thickness on your driveway for accurate pricing.</p>
+          </div>
+          <div class="relative"><input type="radio" id="ice-inch-or-less" name="ice-thickness" value="inch-or-less" class="peer sr-only"> <label for="ice-inch-or-less" class="block p-4 bg-slate-800/50 rounded-lg border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+            <div class="flex items-center"><span class="text-2xl mr-3">🧊</span>
+             <div>
+              <div class="text-white font-medium">
+               1 Inch or Less (+$10)
+              </div>
+              <div class="text-slate-300 text-sm">
+               Thin ice layer
+              </div>
+             </div>
+            </div></label>
+          </div>
+          <div class="relative"><input type="radio" id="ice-two-to-four" name="ice-thickness" value="two-to-four" class="peer sr-only"> <label for="ice-two-to-four" class="block p-4 bg-slate-800/50 rounded-lg border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+            <div class="flex items-center"><span class="text-2xl mr-3">🧊</span>
+             <div>
+              <div class="text-white font-medium">
+               2-4 Inches (+$15)
+              </div>
+              <div class="text-slate-300 text-sm">
+               Moderate ice buildup
+              </div>
+             </div>
+            </div></label>
+          </div>
+          <div class="relative"><input type="radio" id="ice-five-to-ten" name="ice-thickness" value="five-to-ten" class="peer sr-only"> <label for="ice-five-to-ten" class="block p-4 bg-slate-800/50 rounded-lg border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+            <div class="flex items-center"><span class="text-2xl mr-3">🧊</span>
+             <div>
+              <div class="text-white font-medium">
+               5-10 Inches (+$20)
+              </div>
+              <div class="text-slate-300 text-sm">
+               Heavy ice layer
+              </div>
+             </div>
+            </div></label>
+          </div>
+          <div class="relative"><input type="radio" id="ice-over-foot" name="ice-thickness" value="over-foot" class="peer sr-only"> <label for="ice-over-foot" class="block p-4 bg-slate-800/50 rounded-lg border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+            <div class="flex items-center"><span class="text-2xl mr-3">🧊</span>
+             <div>
+              <div class="text-white font-medium">
+               Over 1 Foot (+$25)
+              </div>
+              <div class="text-slate-300 text-sm">
+               Extreme ice conditions
+              </div>
+             </div>
+            </div></label>
+          </div>
+         </div>
+        </div>
+       </div>
+      </div><!-- Weeding Options (shown when mowing+weeding is selected) -->
+      <div id="weeding-options" class="p-8 border-b border-white/10 hidden">
+       <h2 class="text-2xl font-bold text-white mb-6 flex items-center"><span class="w-8 h-8 bg-primary rounded-full flex items-center justify-center mr-3 text-sm font-bold">3</span> Weeding Level</h2>
+       <div class="grid md:grid-cols-2 gap-4">
+        <div class="relative"><input type="radio" id="light-weeding" name="weeding" value="light" class="peer sr-only" checked> <label for="light-weeding" class="block p-6 bg-slate-800/50 rounded-xl border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+          <div class="flex items-center justify-between">
+           <div>
+            <h3 class="text-white font-semibold text-lg">🌱 Light Weeding</h3>
+            <p id="light-weeding-description" class="text-slate-300 text-sm mt-1">Basic weed removal (+$5)</p>
+           </div>
+          </div></label>
+        </div>
+        <div class="relative"><input type="radio" id="heavy-weeding" name="weeding" value="heavy" class="peer sr-only"> <label for="heavy-weeding" class="block p-6 bg-slate-800/50 rounded-xl border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+          <div class="flex items-center justify-between">
+           <div>
+            <h3 class="text-white font-semibold text-lg">🌿 Heavy Weeding</h3>
+            <p id="heavy-weeding-description" class="text-slate-300 text-sm mt-1">Thorough weed removal (+$10)</p>
+           </div>
+          </div></label>
+        </div>
+       </div>
+      </div><!-- Address Input -->
+      <div class="p-8 border-b border-white/10">
+       <h2 class="text-2xl font-bold text-white mb-6 flex items-center"><span class="w-8 h-8 bg-primary rounded-full flex items-center justify-center mr-3 text-sm font-bold">4</span> Your Address</h2>
+       <div class="max-w-md mx-auto"><input type="text" id="customer-address" placeholder="Enter your full address" class="w-full p-4 bg-slate-800/50 border-2 border-slate-600 rounded-xl text-white placeholder-slate-400 focus:border-primary focus:outline-none transition-colors">
+        <p class="text-slate-400 text-sm mt-2">We need your address to provide accurate service</p>
+       </div>
+      </div><!-- Scheduling Options -->
+      <div class="p-8 border-b border-white/10">
+       <h2 class="text-2xl font-bold text-white mb-6 flex items-center"><span class="w-8 h-8 bg-primary rounded-full flex items-center justify-center mr-3 text-sm font-bold">5</span> Preferred Schedule (Optional)</h2>
+       <div class="grid md:grid-cols-2 gap-6">
+        <div><label class="block text-white font-medium mb-3">Preferred Date</label> <input type="date" id="preferred-date" class="w-full p-3 bg-slate-800/50 border-2 border-slate-600 rounded-lg text-white focus:border-primary focus:outline-none transition-colors">
+        </div>
+        <div><label class="block text-white font-medium mb-3">Preferred Time</label> <select id="preferred-time" class="w-full p-3 bg-slate-800/50 border-2 border-slate-600 rounded-lg text-white focus:border-primary focus:outline-none transition-colors"> <option value="">Select time (optional)</option> <option value="morning">Morning (8AM - 12PM)</option> <option value="afternoon">Afternoon (12PM - 5PM)</option> <option value="evening">Evening (5PM - 7PM)</option> <option value="flexible">I'm flexible</option> </select>
+        </div>
+       </div>
+       <div class="mt-4"><label class="block text-white font-medium mb-3">Special Instructions (Optional)</label> <textarea id="special-instructions" placeholder="Any special requests, gate codes, or instructions..." class="w-full p-3 bg-slate-800/50 border-2 border-slate-600 rounded-lg text-white placeholder-slate-400 focus:border-primary focus:outline-none transition-colors h-20 resize-none"></textarea>
+       </div>
+      </div><!-- Pricing Tiers Display -->
+      <div id="pricing-tiers-section" class="p-8 border-b border-white/10 hidden">
+       <h2 class="text-2xl font-bold text-white mb-6 text-center">Available Pricing Options</h2>
+       <div id="pricing-tiers-container" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 max-w-4xl mx-auto"><!-- Pricing tiers will be populated here -->
+       </div>
+      </div><!-- Price Display -->
+      <div class="p-8">
+       <div class="text-center">
+        <h2 class="text-2xl font-bold text-white mb-4">Your Quote</h2>
+        <div class="bg-gradient-to-r from-primary to-accent rounded-2xl p-8 mb-6">
+         <div class="text-white">
+          <div class="text-sm opacity-90 mb-2">
+           Total Price
+          </div>
+          <div id="total-price" class="text-5xl font-bold">
+           $10
+          </div>
+          <div id="price-breakdown" class="text-sm opacity-90 mt-2">
+           Small lawn mowing
+          </div>
+         </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl mx-auto"><button onclick="requestQuote()" id="quote-button" class="bg-white text-slate-900 px-6 py-4 rounded-xl font-semibold text-lg hover:bg-slate-100 transition-colors shadow-lg"> ���� Request Quote via Email </button> <button onclick="scheduleService()" id="schedule-button" class="bg-gradient-to-r from-secondary to-primary text-white px-6 py-4 rounded-xl font-semibold text-lg hover:from-primary hover:to-secondary transition-all shadow-lg"> 📅 Schedule Service via Email </button>
+        </div>
+        <p class="text-slate-400 text-sm mt-4">Click a button to send us an email with your service request!</p>
+       </div>
+      </div>
+     </div>
+    </div><!-- Admin Login Button -->
+    <div class="max-w-4xl mx-auto mt-8 text-center"><button onclick="showAdminLogin()" class="bg-slate-700/50 text-slate-300 px-4 py-2 rounded-lg text-sm hover:bg-slate-600/50 transition-colors"> 🔧 Admin </button>
+    </div><!-- Admin Login Modal -->
+    <div id="admin-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden z-50">
+     <div class="flex items-center justify-center min-h-screen p-4">
+      <div class="bg-slate-800 rounded-2xl p-8 max-w-md w-full border border-slate-600">
+       <h2 class="text-2xl font-bold text-white mb-6 text-center">Admin Login</h2>
+       <div class="space-y-4">
+        <div><label class="block text-white font-medium mb-2">Username</label> <input type="text" id="admin-username" class="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white focus:border-primary focus:outline-none">
+        </div><!-- Login Message Display -->
+        <div id="login-message" class="hidden p-3 rounded-lg text-center font-medium"></div>
+        <div><label class="block text-white font-medium mb-2">Password</label> <input type="password" id="admin-password" class="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white focus:border-primary focus:outline-none">
+        </div>
+        <div class="flex gap-3 mt-6"><button onclick="adminLogin()" class="flex-1 bg-primary text-white py-3 rounded-lg font-semibold hover:bg-secondary transition-colors"> Login </button> <button onclick="hideAdminLogin()" class="flex-1 bg-slate-600 text-white py-3 rounded-lg font-semibold hover:bg-slate-500 transition-colors"> Cancel </button>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Admin Panel -->
+    <div id="admin-panel" class="max-w-6xl mx-auto mt-8 bg-white/10 backdrop-blur-lg rounded-2xl p-8 border border-white/20 hidden">
+     <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold text-white">Admin Panel</h2><button onclick="logoutAdmin()" class="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition-colors"> Logout </button>
+     </div><!-- Tab Navigation -->
+     <div class="flex space-x-1 mb-8 bg-slate-800/50 rounded-lg p-1"><button onclick="switchTab('ai')" id="tab-ai" class="flex-1 py-3 px-4 rounded-md text-white font-medium transition-all bg-primary"> 🤖 AI Assistant </button> <button onclick="switchTab('pricing')" id="tab-pricing" class="flex-1 py-3 px-4 rounded-md text-slate-300 font-medium transition-all hover:text-white"> 💰 Pricing </button> <button onclick="switchTab('services')" id="tab-services" class="flex-1 py-3 px-4 rounded-md text-slate-300 font-medium transition-all hover:text-white"> 🛠️ Services </button> <button onclick="switchTab('customize')" id="tab-customize" class="flex-1 py-3 px-4 rounded-md text-slate-300 font-medium transition-all hover:text-white"> 🎨 Customize </button>
+     </div><!-- AI Assistant Tab -->
+     <div id="content-ai" class="tab-content">
+      <div class="bg-gradient-to-r from-blue-600/20 to-purple-600/20 rounded-xl p-6 border border-blue-500/30">
+       <h3 class="text-xl font-semibold text-white mb-4 flex items-center">🤖 AI Pricing Assistant <span class="ml-2 text-xs bg-green-500 text-white px-2 py-1 rounded-full">ONLINE</span></h3>
+       <p class="text-slate-300 text-sm mb-4">Tell me what prices you want to change using natural language!</p>
+       <div class="space-y-4">
+        <div class="flex gap-3"><input type="text" id="ai-input" placeholder="e.g., 'Set small mowing to $15' or 'Make all car cleaning $5 more expensive'" class="flex-1 p-3 bg-slate-700/50 border border-slate-600 rounded-lg text-white placeholder-slate-400 focus:border-blue-500 focus:outline-none"> <button onclick="processAICommand()" class="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700 transition-all"> Execute </button>
+        </div><!-- AI Response Area -->
+        <div id="ai-response" class="hidden p-4 bg-slate-800/50 rounded-lg border border-slate-600">
+         <div class="flex items-start gap-3"><span class="text-blue-400 text-sm font-semibold">AI:</span>
+          <div id="ai-message" class="text-slate-200 text-sm flex-1"></div>
+         </div>
+        </div><!-- Quick Commands -->
+        <div class="flex flex-wrap gap-2"><span class="text-slate-400 text-xs">Quick commands:</span> <button onclick="setAICommand('increase all mowing prices by $5')" class="text-xs bg-slate-700 text-slate-300 px-2 py-1 rounded hover:bg-slate-600"> +$5 All Mowing </button> <button onclick="setAICommand('set all car cleaning to round numbers')" class="text-xs bg-slate-700 text-slate-300 px-2 py-1 rounded hover:bg-slate-600"> Round Car Prices </button> <button onclick="setAICommand('make heavy weeding double the light weeding price')" class="text-xs bg-slate-700 text-slate-300 px-2 py-1 rounded hover:bg-slate-600"> Double Heavy Weeding </button>
+        </div>
+       </div>
+      </div>
+     </div><!-- Services Tab -->
+     <div id="content-services" class="tab-content hidden">
+      <div class="space-y-8"><!-- Add New Service -->
+       <div class="bg-gradient-to-r from-green-600/20 to-blue-600/20 rounded-xl p-6 border border-green-500/30">
+        <h3 class="text-xl font-semibold text-white mb-4 flex items-center">➕ Add New Service</h3>
+        <div class="grid md:grid-cols-2 gap-6">
+         <div class="space-y-4">
+          <div><label class="block text-white font-medium mb-2">Service Name</label> <input type="text" id="new-service-name" placeholder="e.g., Snow Shoveling" class="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400">
+          </div>
+          <div><label class="block text-white font-medium mb-2">Service Icon (Emoji)</label> <input type="text" id="new-service-icon" placeholder="❄️" class="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400">
+          </div>
+          <div><label class="block text-white font-medium mb-2">Description</label> <input type="text" id="new-service-description" placeholder="Professional snow removal service" class="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-slate-400">
+          </div>
+         </div>
+         <div class="space-y-4">
+          <div><label class="block text-white font-medium mb-2">Pricing Type</label> <select id="new-service-pricing-type" class="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white"> <option value="size-based">Size-Based (Small/Medium/Large/Large+)</option> <option value="flat-rate">Flat Rate</option> <option value="hourly">Hourly Rate</option> <option value="custom">Custom Options</option> </select>
+          </div>
+          <div id="pricing-inputs"><!-- Dynamic pricing inputs will appear here -->
+          </div><!-- Premium Extensions Section -->
+          <div class="bg-gradient-to-r from-amber-600/20 to-orange-600/20 rounded-lg p-4 border border-amber-500/30">
+           <div class="flex items-center justify-between mb-3">
+            <h4 class="text-white font-medium">⭐ Premium Extensions (Optional)</h4><label class="flex items-center gap-2"> <input type="checkbox" id="enable-premium-pricing" class="rounded bg-slate-700 border-slate-600 text-amber-600 focus:ring-amber-500"> <span class="text-slate-300 text-sm">Enable</span> </label>
+           </div>
+           <div id="premium-pricing-inputs" class="hidden">
+            <div class="space-y-2">
+             <div><label class="block text-slate-300 text-sm mb-1">Premium Package Name</label> <input type="text" id="premium-offer-name" class="w-full p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="e.g., 'Premium Service', 'Deluxe Package', 'VIP Treatment'">
+             </div>
+             <div id="premium-pricing-values"><!-- Dynamic premium pricing inputs will appear here -->
+             </div>
+             <div class="flex items-center gap-2 mt-2"><input type="checkbox" id="auto-apply-premium" class="rounded bg-slate-700 border-slate-600 text-amber-600"> <label class="text-slate-300 text-sm">Auto-apply premium pricing (otherwise show as option)</label>
+             </div>
+            </div>
+           </div>
+          </div><!-- Premium Plus Extensions Section -->
+          <div class="bg-gradient-to-r from-purple-600/20 to-pink-600/20 rounded-lg p-4 border border-purple-500/30 mt-3">
+           <div class="flex items-center justify-between mb-3">
+            <h4 class="text-white font-medium">💎 Premium Plus Extensions (Optional)</h4><label class="flex items-center gap-2"> <input type="checkbox" id="enable-premium-plus-pricing" class="rounded bg-slate-700 border-slate-600 text-purple-600 focus:ring-purple-500"> <span class="text-slate-300 text-sm">Enable</span> </label>
+           </div>
+           <div id="premium-plus-pricing-inputs" class="hidden">
+            <div class="space-y-2">
+             <div><label class="block text-slate-300 text-sm mb-1">Premium Plus Package Name</label> <input type="text" id="premium-plus-offer-name" class="w-full p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="e.g., 'Luxury Service', 'Executive Package', 'Platinum Treatment'">
+             </div>
+             <div id="premium-plus-pricing-values"><!-- Dynamic premium plus pricing inputs will appear here -->
+             </div>
+             <div class="flex items-center gap-2 mt-2"><input type="checkbox" id="auto-apply-premium-plus" class="rounded bg-slate-700 border-slate-600 text-purple-600"> <label class="text-slate-300 text-sm">Auto-apply premium plus pricing (otherwise show as option)</label>
+             </div>
+            </div>
+           </div>
+          </div><!-- Discount Pricing Section -->
+          <div class="bg-gradient-to-r from-green-600/20 to-emerald-600/20 rounded-lg p-4 border border-green-500/30 mt-3">
+           <div class="flex items-center justify-between mb-3">
+            <h4 class="text-white font-medium">🏷️ Discount Pricing (Optional)</h4><label class="flex items-center gap-2"> <input type="checkbox" id="enable-discount-pricing" class="rounded bg-slate-700 border-slate-600 text-green-600 focus:ring-green-500"> <span class="text-slate-300 text-sm">Enable</span> </label>
+           </div>
+           <div id="discount-pricing-inputs" class="hidden">
+            <div class="space-y-2">
+             <div><label class="block text-slate-300 text-sm mb-1">Discount Offer Name</label> <input type="text" id="discount-offer-name" class="w-full p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="e.g., 'Holiday Special', 'First Time Customer', 'Summer Discount'">
+             </div>
+             <div id="discount-pricing-values"><!-- Dynamic discount pricing inputs will appear here -->
+             </div>
+             <div class="flex items-center gap-2 mt-2"><input type="checkbox" id="auto-apply-discount" class="rounded bg-slate-700 border-slate-600 text-green-600"> <label class="text-slate-300 text-sm">Auto-apply discount pricing (otherwise show as option)</label>
+             </div>
+            </div>
+           </div>
+          </div><button onclick="addNewService()" class="w-full bg-gradient-to-r from-green-600 to-blue-600 text-white py-3 rounded-lg font-semibold hover:from-green-700 hover:to-blue-700 transition-all"> Add Service </button>
+         </div>
+        </div>
+       </div><!-- Current Services -->
+       <div class="bg-slate-800/30 rounded-xl p-6">
+        <h3 class="text-xl font-semibold text-white mb-4">📋 Current Services</h3>
+        <div id="current-services-list" class="space-y-4"><!-- Services will be populated here -->
+        </div>
+       </div>
+      </div>
+     </div><!-- Pricing Tab -->
+     <div id="content-pricing" class="tab-content hidden">
+      <div class="grid md:grid-cols-2 gap-8">
+       <div>
+        <h3 class="text-xl font-semibold text-white mb-4">Mowing Prices</h3>
+        <div class="space-y-3">
+         <div class="flex items-center gap-3"><label class="text-white w-20">Small:</label> <input type="number" id="price-mowing-small" class="flex-1 p-2 bg-slate-700 border border-slate-600 rounded text-white" value="10">
+         </div>
+         <div class="flex items-center gap-3"><label class="text-white w-20">Medium:</label> <input type="number" id="price-mowing-medium" class="flex-1 p-2 bg-slate-700 border border-slate-600 rounded text-white" value="15">
+         </div>
+         <div class="flex items-center gap-3"><label class="text-white w-20">Large:</label> <input type="number" id="price-mowing-large" class="flex-1 p-2 bg-slate-700 border border-slate-600 rounded text-white" value="20">
+         </div>
+         <div class="flex items-center gap-3"><label class="text-white w-20">Large+ Min:</label> <input type="number" id="price-mowing-large-plus-min" class="flex-1 p-2 bg-slate-700 border border-slate-600 rounded text-white" value="25">
+         </div>
+         <div class="flex items-center gap-3"><label class="text-white w-20">Large+ Max:</label> <input type="number" id="price-mowing-large-plus-max" class="flex-1 p-2 bg-slate-700 border border-slate-600 rounded text-white" value="30">
+         </div>
+        </div>
+       </div>
+       <div>
+        <h3 class="text-xl font-semibold text-white mb-4">Car Cleaning Prices</h3>
+        <div class="space-y-3">
+         <div class="flex items-center gap-3"><label class="text-white w-20">Compact:</label> <input type="number" id="price-car-compact" class="flex-1 p-2 bg-slate-700 border border-slate-600 rounded text-white" value="20">
+         </div>
+         <div class="flex items-center gap-3"><label class="text-white w-20">SUV:</label> <input type="number" id="price-car-suv" class="flex-1 p-2 bg-slate-700 border border-slate-600 rounded text-white" value="30">
+         </div>
+         <div class="flex items-center gap-3"><label class="text-white w-20">Van:</label> <input type="number" id="price-car-van" class="flex-1 p-2 bg-slate-700 border border-slate-600 rounded text-white" value="40">
+         </div>
+         <div class="flex items-center gap-3"><label class="text-white w-20">Heavy Dirt:</label> <input type="number" id="price-car-heavy" class="flex-1 p-2 bg-slate-700 border border-slate-600 rounded text-white" value="10">
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="mt-6">
+       <h3 class="text-xl font-semibold text-white mb-4">Weeding Prices (by Lawn Size)</h3>
+       <div class="grid md:grid-cols-2 gap-6">
+        <div>
+         <h4 class="text-white font-medium mb-3">Light Weeding</h4>
+         <div class="space-y-2">
+          <div class="flex items-center gap-3"><label class="text-white w-16 text-sm">Small:</label> <input type="number" id="price-weeding-small-light" class="flex-1 p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="5">
+          </div>
+          <div class="flex items-center gap-3"><label class="text-white w-16 text-sm">Medium:</label> <input type="number" id="price-weeding-medium-light" class="flex-1 p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="10">
+          </div>
+          <div class="flex items-center gap-3"><label class="text-white w-16 text-sm">Large:</label> <input type="number" id="price-weeding-large-light" class="flex-1 p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="15">
+          </div>
+          <div class="flex items-center gap-3"><label class="text-white w-16 text-sm">Large+:</label> <input type="number" id="price-weeding-large-plus-light" class="flex-1 p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="15">
+          </div>
+         </div>
+        </div>
+        <div>
+         <h4 class="text-white font-medium mb-3">Heavy Weeding</h4>
+         <div class="space-y-2">
+          <div class="flex items-center gap-3"><label class="text-white w-16 text-sm">Small:</label> <input type="number" id="price-weeding-small-heavy" class="flex-1 p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="10">
+          </div>
+          <div class="flex items-center gap-3"><label class="text-white w-16 text-sm">Medium:</label> <input type="number" id="price-weeding-medium-heavy" class="flex-1 p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="20">
+          </div>
+          <div class="flex items-center gap-3"><label class="text-white w-16 text-sm">Large:</label> <input type="number" id="price-weeding-large-heavy" class="flex-1 p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="25">
+          </div>
+          <div class="flex items-center gap-3"><label class="text-white w-16 text-sm">Large+:</label> <input type="number" id="price-weeding-large-plus-heavy" class="flex-1 p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="30">
+          </div>
+         </div>
+        </div>
+       </div>
+      </div>
+      <div class="mt-8 text-center"><button onclick="savePricing()" class="bg-primary text-white px-8 py-3 rounded-lg font-semibold hover:bg-secondary transition-colors"> Save Pricing Changes </button>
+      </div>
+     </div><!-- Customize Tab -->
+     <div id="content-customize" class="tab-content hidden">
+      <div class="space-y-8"><!-- Text Visibility Controls -->
+       <div class="bg-gradient-to-r from-indigo-600/20 to-purple-600/20 rounded-xl p-6 border border-indigo-500/30">
+        <h3 class="text-xl font-semibold text-white mb-4">👁️ Show/Hide Text Elements</h3>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+         <div class="space-y-3">
+          <h4 class="text-white font-medium text-sm">Header Section</h4><label class="flex items-center gap-3"> <input type="checkbox" id="show-site-title" class="rounded bg-slate-700 border-slate-600 text-indigo-600 focus:ring-indigo-500" checked> <span class="text-slate-300 text-sm">Site Title</span> </label> <label class="flex items-center gap-3"> <input type="checkbox" id="show-site-description" class="rounded bg-slate-700 border-slate-600 text-indigo-600 focus:ring-indigo-500" checked> <span class="text-slate-300 text-sm">Site Description</span> </label>
+         </div>
+         <div class="space-y-3">
+          <h4 class="text-white font-medium text-sm">Calculator Steps</h4><label class="flex items-center gap-3"> <input type="checkbox" id="show-step-numbers" class="rounded bg-slate-700 border-slate-600 text-indigo-600 focus:ring-indigo-500" checked> <span class="text-slate-300 text-sm">Step Numbers (1, 2, 3...)</span> </label> <label class="flex items-center gap-3"> <input type="checkbox" id="show-step-titles" class="rounded bg-slate-700 border-slate-600 text-indigo-600 focus:ring-indigo-500" checked> <span class="text-slate-300 text-sm">Step Titles</span> </label> <label class="flex items-center gap-3"> <input type="checkbox" id="show-service-descriptions" class="rounded bg-slate-700 border-slate-600 text-indigo-600 focus:ring-indigo-500" checked> <span class="text-slate-300 text-sm">Service Descriptions</span> </label>
+         </div>
+         <div class="space-y-3">
+          <h4 class="text-white font-medium text-sm">Pricing Section</h4><label class="flex items-center gap-3"> <input type="checkbox" id="show-price-breakdown" class="rounded bg-slate-700 border-slate-600 text-indigo-600 focus:ring-indigo-500" checked> <span class="text-slate-300 text-sm">Price Breakdown Text</span> </label> <label class="flex items-center gap-3"> <input type="checkbox" id="show-quote-description" class="rounded bg-slate-700 border-slate-600 text-indigo-600 focus:ring-indigo-500" checked> <span class="text-slate-300 text-sm">Button Description</span> </label>
+         </div>
+         <div class="space-y-3">
+          <h4 class="text-white font-medium text-sm">Feature Boxes</h4><label class="flex items-center gap-3"> <input type="checkbox" id="show-feature-boxes" class="rounded bg-slate-700 border-slate-600 text-indigo-600 focus:ring-indigo-500" checked> <span class="text-slate-300 text-sm">All Feature Boxes</span> </label> <label class="flex items-center gap-3"> <input type="checkbox" id="show-feature-titles" class="rounded bg-slate-700 border-slate-600 text-indigo-600 focus:ring-indigo-500" checked> <span class="text-slate-300 text-sm">Feature Titles Only</span> </label> <label class="flex items-center gap-3"> <input type="checkbox" id="show-feature-descriptions" class="rounded bg-slate-700 border-slate-600 text-indigo-600 focus:ring-indigo-500" checked> <span class="text-slate-300 text-sm">Feature Descriptions</span> </label>
+         </div>
+         <div class="space-y-3">
+          <h4 class="text-white font-medium text-sm">Form Elements</h4><label class="flex items-center gap-3"> <input type="checkbox" id="show-form-labels" class="rounded bg-slate-700 border-slate-600 text-indigo-600 focus:ring-indigo-500" checked> <span class="text-slate-300 text-sm">Form Labels</span> </label> <label class="flex items-center gap-3"> <input type="checkbox" id="show-form-descriptions" class="rounded bg-slate-700 border-slate-600 text-indigo-600 focus:ring-indigo-500" checked> <span class="text-slate-300 text-sm">Form Help Text</span> </label> <label class="flex items-center gap-3"> <input type="checkbox" id="show-placeholders" class="rounded bg-slate-700 border-slate-600 text-indigo-600 focus:ring-indigo-500" checked> <span class="text-slate-300 text-sm">Input Placeholders</span> </label>
+         </div>
+         <div class="space-y-3">
+          <h4 class="text-white font-medium text-sm">Size Labels</h4><label class="flex items-center gap-3"> <input type="checkbox" id="show-size-descriptions" class="rounded bg-slate-700 border-slate-600 text-indigo-600 focus:ring-indigo-500" checked> <span class="text-slate-300 text-sm">Size Descriptions (sq ft)</span> </label> <label class="flex items-center gap-3"> <input type="checkbox" id="show-vehicle-descriptions" class="rounded bg-slate-700 border-slate-600 text-indigo-600 focus:ring-indigo-500" checked> <span class="text-slate-300 text-sm">Vehicle Descriptions</span> </label>
+         </div>
+        </div>
+        <div class="mt-6 flex gap-4"><button onclick="applyTextVisibility()" class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-3 rounded-lg font-semibold hover:from-indigo-700 hover:to-purple-700 transition-all"> Apply Visibility Changes </button> <button onclick="showAllText()" class="bg-green-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors"> Show All Text </button> <button onclick="hideAllText()" class="bg-red-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-red-700 transition-colors"> Hide All Text </button>
+        </div>
+       </div><!-- Site Header Customization -->
+       <div class="bg-slate-800/30 rounded-xl p-6">
+        <h3 class="text-xl font-semibold text-white mb-4">🏠 Site Header</h3>
+        <div class="grid md:grid-cols-2 gap-4">
+         <div><label class="block text-white font-medium mb-2">Site Title</label> <input type="text" id="custom-site-title" class="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white" value="Yard &amp; Auto Care">
+         </div>
+         <div><label class="block text-white font-medium mb-2">Site Description</label> <input type="text" id="custom-site-description" class="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white" value="Get an instant quote for lawn care and car cleaning services">
+         </div>
+        </div>
+       </div><!-- Service Names Customization -->
+       <div class="bg-slate-800/30 rounded-xl p-6">
+        <h3 class="text-xl font-semibold text-white mb-4">🛠️ Service Names &amp; Descriptions</h3>
+        <div class="grid md:grid-cols-2 gap-6">
+         <div class="space-y-4">
+          <div><label class="block text-white font-medium mb-2">Mowing Only - Title</label> <input type="text" id="custom-service-mowing-title" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="���� Mowing Only">
+          </div>
+          <div><label class="block text-white font-medium mb-2">Mowing Only - Description</label> <input type="text" id="custom-service-mowing-desc" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="Lawn mowing service">
+          </div>
+          <div><label class="block text-white font-medium mb-2">Weeding Only - Title</label> <input type="text" id="custom-service-weeding-title" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="🌾 Weeding Only">
+          </div>
+          <div><label class="block text-white font-medium mb-2">Weeding Only - Description</label> <input type="text" id="custom-service-weeding-desc" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="Weed removal service">
+          </div>
+          <div><label class="block text-white font-medium mb-2">Mowing + Weeding - Title</label> <input type="text" id="custom-service-mowing-weeding-title" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="🌿 Mowing + Weeding">
+          </div>
+          <div><label class="block text-white font-medium mb-2">Mowing + Weeding - Description</label> <input type="text" id="custom-service-mowing-weeding-desc" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="Complete lawn care package">
+          </div>
+          <div><label class="block text-white font-medium mb-2">Car Cleaning - Title</label> <input type="text" id="custom-service-car-cleaning-title" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="🚗 Car Cleaning">
+          </div>
+          <div><label class="block text-white font-medium mb-2">Car Cleaning - Description</label> <input type="text" id="custom-service-car-cleaning-desc" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="Pressure washer car cleaning">
+          </div>
+         </div>
+         <div class="space-y-4">
+          <div><label class="block text-white font-medium mb-2">Weeding + Car - Title</label> <input type="text" id="custom-service-weeding-car-title" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="🌾🚗 Weeding + Car">
+          </div>
+          <div><label class="block text-white font-medium mb-2">Weeding + Car - Description</label> <input type="text" id="custom-service-weeding-car-desc" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="Weeding and car cleaning combo">
+          </div>
+          <div><label class="block text-white font-medium mb-2">Mowing + Car - Title</label> <input type="text" id="custom-service-mowing-car-title" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="🌱🚗 Mowing + Car">
+          </div>
+          <div><label class="block text-white font-medium mb-2">Mowing + Car - Description</label> <input type="text" id="custom-service-mowing-car-desc" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="Mowing and car cleaning combo">
+          </div>
+          <div><label class="block text-white font-medium mb-2">Full Service - Title</label> <input type="text" id="custom-service-full-service-title" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="🌿🚗 Full Service">
+          </div>
+          <div><label class="block text-white font-medium mb-2">Full Service - Description</label> <input type="text" id="custom-service-full-service-desc" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="Mowing, weeding &amp; car cleaning">
+          </div>
+         </div>
+        </div>
+       </div><!-- Button Text Customization -->
+       <div class="bg-slate-800/30 rounded-xl p-6">
+        <h3 class="text-xl font-semibold text-white mb-4">🔘 Button Text</h3>
+        <div class="grid md:grid-cols-2 gap-4">
+         <div><label class="block text-white font-medium mb-2">Quote Button Text</label> <input type="text" id="custom-quote-button" class="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white" value="📧 Request Quote via Email">
+         </div>
+         <div><label class="block text-white font-medium mb-2">Schedule Button Text</label> <input type="text" id="custom-schedule-button" class="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white" value="�� Schedule Service via Email">
+         </div>
+        </div>
+       </div><!-- Feature Boxes Customization -->
+       <div class="bg-slate-800/30 rounded-xl p-6">
+        <h3 class="text-xl font-semibold text-white mb-4">⭐ Feature Boxes</h3>
+        <div class="grid md:grid-cols-3 gap-4">
+         <div class="space-y-3">
+          <h4 class="text-white font-medium">Feature 1</h4><input type="text" id="custom-feature1-icon" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="⚡" placeholder="Icon (emoji)"> <input type="text" id="custom-feature1-title" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="Pretty Fast" placeholder="Title"> <input type="text" id="custom-feature1-desc" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="I'll get it done quick" placeholder="Description">
+         </div>
+         <div class="space-y-3">
+          <h4 class="text-white font-medium">Feature 2</h4><input type="text" id="custom-feature2-icon" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="🛡️" placeholder="Icon (emoji)"> <input type="text" id="custom-feature2-title" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="I Show Up" placeholder="Title"> <input type="text" id="custom-feature2-desc" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="I'll actually come do the work" placeholder="Description">
+         </div>
+         <div class="space-y-3">
+          <h4 class="text-white font-medium">Feature 3</h4><input type="text" id="custom-feature3-icon" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="⭐" placeholder="Icon (emoji)"> <input type="text" id="custom-feature3-title" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="Good Enough" placeholder="Title"> <input type="text" id="custom-feature3-desc" class="w-full p-2 bg-slate-700 border border-slate-600 rounded text-white text-sm" value="It'll look way better when I'm done" placeholder="Description">
+         </div>
+        </div>
+       </div><!-- Business Settings -->
+       <div class="bg-slate-800/30 rounded-xl p-6">
+        <h3 class="text-xl font-semibold text-white mb-4">📧 Business Settings</h3>
+        <div><label class="block text-white font-medium mb-2">Business Email</label> <input type="email" id="custom-business-email" class="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white" value="Marshall.Damien2012@gmail.com">
+         <p class="text-slate-400 text-sm mt-1">This is where quote requests will be sent</p>
+        </div>
+       </div>
+       <div class="text-center"><button onclick="saveCustomizations()" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-3 rounded-lg font-semibold hover:from-purple-700 hover:to-pink-700 transition-all"> Save All Customizations </button>
+       </div>
+      </div>
+     </div>
+    </div><!-- Features -->
+    <div class="max-w-4xl mx-auto mt-12 grid md:grid-cols-3 gap-6">
+     <div class="text-center p-6 bg-white/5 rounded-xl backdrop-blur-sm">
+      <div id="feature1-icon" class="text-3xl mb-3">
+       ⚡
+      </div>
+      <h3 id="feature1-title" class="text-white font-semibold mb-2">Pretty Fast</h3>
+      <p id="feature1-desc" class="text-slate-300 text-sm">I'll get it done quick</p>
+     </div>
+     <div class="text-center p-6 bg-white/5 rounded-xl backdrop-blur-sm">
+      <div id="feature2-icon" class="text-3xl mb-3">
+       🛡️
+      </div>
+      <h3 id="feature2-title" class="text-white font-semibold mb-2">I Show Up</h3>
+      <p id="feature2-desc" class="text-slate-300 text-sm">I'll actually come do the work</p>
+     </div>
+     <div class="text-center p-6 bg-white/5 rounded-xl backdrop-blur-sm">
+      <div id="feature3-icon" class="text-3xl mb-3">
+       ⭐
+      </div>
+      <h3 id="feature3-title" class="text-white font-semibold mb-2">Good Enough</h3>
+      <p id="feature3-desc" class="text-slate-300 text-sm">It'll look way better when I'm done</p>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+        // Zoom functionality
+        let currentZoom = 1;
+        const minZoom = 0.5;
+        const maxZoom = 3;
+        const zoomStep = 0.1;
+        let zoomContainer;
+        let zoomIndicator;
+        let indicatorTimeout;
+        
+        // Touch handling for mobile pinch-to-zoom
+        let initialDistance = 0;
+        let initialZoom = 1;
+        let isZooming = false;
+        
+        function initializeZoom() {
+            zoomContainer = document.getElementById('zoom-container');
+            zoomIndicator = document.getElementById('zoom-indicator');
+            
+            // Mouse wheel zoom for desktop
+            document.addEventListener('wheel', handleMouseWheel, { passive: false });
+            
+            // Touch events for mobile pinch-to-zoom
+            zoomContainer.addEventListener('touchstart', handleTouchStart, { passive: false });
+            zoomContainer.addEventListener('touchmove', handleTouchMove, { passive: false });
+            zoomContainer.addEventListener('touchend', handleTouchEnd, { passive: false });
+            
+            // Keyboard shortcuts
+            document.addEventListener('keydown', handleKeyboard);
+        }
+        
+        function handleMouseWheel(event) {
+            event.preventDefault();
+            
+            const delta = event.deltaY > 0 ? -zoomStep : zoomStep;
+            const newZoom = Math.max(minZoom, Math.min(maxZoom, currentZoom + delta));
+            
+            if (newZoom !== currentZoom) {
+                setZoom(newZoom);
+            }
+        }
+        
+        function handleTouchStart(event) {
+            if (event.touches.length === 2) {
+                event.preventDefault();
+                isZooming = true;
+                zoomContainer.classList.add('zooming');
+                
+                const touch1 = event.touches[0];
+                const touch2 = event.touches[1];
+                initialDistance = getDistance(touch1, touch2);
+                initialZoom = currentZoom;
+            }
+        }
+        
+        function handleTouchMove(event) {
+            if (event.touches.length === 2 && isZooming) {
+                event.preventDefault();
+                
+                const touch1 = event.touches[0];
+                const touch2 = event.touches[1];
+                const currentDistance = getDistance(touch1, touch2);
+                
+                const scale = currentDistance / initialDistance;
+                const newZoom = Math.max(minZoom, Math.min(maxZoom, initialZoom * scale));
+                
+                setZoom(newZoom, false); // Don't animate during touch
+            }
+        }
+        
+        function handleTouchEnd(event) {
+            if (isZooming) {
+                isZooming = false;
+                zoomContainer.classList.remove('zooming');
+                
+                // Re-enable smooth transitions
+                zoomContainer.style.transition = 'transform 0.3s ease';
+                setTimeout(() => {
+                    zoomContainer.style.transition = '';
+                }, 300);
+            }
+        }
+        
+        function handleKeyboard(event) {
+            if (event.ctrlKey || event.metaKey) {
+                switch(event.key) {
+                    case '+':
+                    case '=':
+                        event.preventDefault();
+                        zoomIn();
+                        break;
+                    case '-':
+                        event.preventDefault();
+                        zoomOut();
+                        break;
+                    case '0':
+                        event.preventDefault();
+                        resetZoom();
+                        break;
+                }
+            }
+        }
+        
+        function getDistance(touch1, touch2) {
+            const dx = touch1.clientX - touch2.clientX;
+            const dy = touch1.clientY - touch2.clientY;
+            return Math.sqrt(dx * dx + dy * dy);
+        }
+        
+        function setZoom(zoom, animate = true) {
+            currentZoom = zoom;
+            
+            if (!animate) {
+                zoomContainer.style.transition = 'none';
+            }
+            
+            zoomContainer.style.transform = `scale(${currentZoom})`;
+            
+            if (!animate) {
+                // Force reflow and restore transition
+                zoomContainer.offsetHeight;
+                zoomContainer.style.transition = '';
+            }
+            
+            updateZoomIndicator();
+        }
+        
+        function zoomIn() {
+            const newZoom = Math.min(maxZoom, currentZoom + zoomStep);
+            setZoom(newZoom);
+        }
+        
+        function zoomOut() {
+            const newZoom = Math.max(minZoom, currentZoom - zoomStep);
+            setZoom(newZoom);
+        }
+        
+        function resetZoom() {
+            setZoom(1);
+        }
+        
+        function updateZoomIndicator() {
+            const percentage = Math.round(currentZoom * 100);
+            zoomIndicator.textContent = `${percentage}%`;
+            zoomIndicator.classList.add('show');
+            
+            // Clear existing timeout
+            if (indicatorTimeout) {
+                clearTimeout(indicatorTimeout);
+            }
+            
+            // Hide indicator after 2 seconds
+            indicatorTimeout = setTimeout(() => {
+                zoomIndicator.classList.remove('show');
+            }, 2000);
+        }
+        
+        // Initialize zoom when page loads
+        document.addEventListener('DOMContentLoaded', initializeZoom);
+        
+        // Pricing structure - all prices now in $5, $10, $20 increments
+        const pricing = {
+            mowing: {
+                small: 10,
+                medium: 15,
+                large: 20,
+                'large-plus': { min: 25, max: 30 }
+            },
+            weeding: {
+                small: { light: 5, heavy: 10 },
+                medium: { light: 10, heavy: 20 },
+                large: { light: 15, heavy: 25 },
+                'large-plus': { light: 15, heavy: 30 }
+            },
+            'car-cleaning': {
+                compact: 20,
+                suv: 30,
+                van: 40
+            },
+            'car-condition': {
+                light: 0,
+                heavy: 10
+            },
+            'snow-removal': {
+                skim: 10,
+                'half-foot': 15,
+                'one-foot': 20,
+                ice: {
+                    'inch-or-less': 10,
+                    'two-to-four': 15,
+                    'five-to-ten': 20,
+                    'over-foot': 25
+                }
+            }
+        };
+
+        // Business settings
+        let businessEmail = 'Marshall.Damien2012@gmail.com';
+
+        // Custom services storage
+        let customServices = [];
+
+        // Tab switching functionality
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('[id^="tab-"]').forEach(tab => {
+                tab.classList.remove('bg-primary');
+                tab.classList.add('text-slate-300', 'hover:text-white');
+                tab.classList.remove('text-white');
+            });
+            
+            // Show selected tab content
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+            
+            // Add active class to selected tab
+            const activeTab = document.getElementById(`tab-${tabName}`);
+            activeTab.classList.add('bg-primary', 'text-white');
+            activeTab.classList.remove('text-slate-300', 'hover:text-white');
+        }
+
+        // Customization functions
+        function saveCustomizations() {
+            // Update site header
+            document.getElementById('site-title').innerHTML = `<span class="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">${document.getElementById('custom-site-title').value}</span>`;
+            document.getElementById('site-description').textContent = document.getElementById('custom-site-description').value;
+            
+            // Update service titles and descriptions
+            document.getElementById('service-mowing-title').textContent = document.getElementById('custom-service-mowing-title').value;
+            document.getElementById('service-mowing-desc').textContent = document.getElementById('custom-service-mowing-desc').value;
+            document.getElementById('service-weeding-title').textContent = document.getElementById('custom-service-weeding-title').value;
+            document.getElementById('service-weeding-desc').textContent = document.getElementById('custom-service-weeding-desc').value;
+            document.getElementById('service-mowing-weeding-title').textContent = document.getElementById('custom-service-mowing-weeding-title').value;
+            document.getElementById('service-mowing-weeding-desc').textContent = document.getElementById('custom-service-mowing-weeding-desc').value;
+            document.getElementById('service-car-cleaning-title').textContent = document.getElementById('custom-service-car-cleaning-title').value;
+            document.getElementById('service-car-cleaning-desc').textContent = document.getElementById('custom-service-car-cleaning-desc').value;
+            document.getElementById('service-weeding-car-title').textContent = document.getElementById('custom-service-weeding-car-title').value;
+            document.getElementById('service-weeding-car-desc').textContent = document.getElementById('custom-service-weeding-car-desc').value;
+            document.getElementById('service-mowing-car-title').textContent = document.getElementById('custom-service-mowing-car-title').value;
+            document.getElementById('service-mowing-car-desc').textContent = document.getElementById('custom-service-mowing-car-desc').value;
+            document.getElementById('service-full-service-title').textContent = document.getElementById('custom-service-full-service-title').value;
+            document.getElementById('service-full-service-desc').textContent = document.getElementById('custom-service-full-service-desc').value;
+            
+            // Update button text
+            document.getElementById('quote-button').textContent = document.getElementById('custom-quote-button').value;
+            document.getElementById('schedule-button').textContent = document.getElementById('custom-schedule-button').value;
+            
+            // Update feature boxes
+            document.getElementById('feature1-icon').textContent = document.getElementById('custom-feature1-icon').value;
+            document.getElementById('feature1-title').textContent = document.getElementById('custom-feature1-title').value;
+            document.getElementById('feature1-desc').textContent = document.getElementById('custom-feature1-desc').value;
+            document.getElementById('feature2-icon').textContent = document.getElementById('custom-feature2-icon').value;
+            document.getElementById('feature2-title').textContent = document.getElementById('custom-feature2-title').value;
+            document.getElementById('feature2-desc').textContent = document.getElementById('custom-feature2-desc').value;
+            document.getElementById('feature3-icon').textContent = document.getElementById('custom-feature3-icon').value;
+            document.getElementById('feature3-title').textContent = document.getElementById('custom-feature3-title').value;
+            document.getElementById('feature3-desc').textContent = document.getElementById('custom-feature3-desc').value;
+            
+            // Update business email
+            businessEmail = document.getElementById('custom-business-email').value;
+            
+            alert('All customizations saved successfully! Your changes are now live on the site.');
+        }
+
+        function updateWeedingDescriptions() {
+            const lawnSize = document.querySelector('input[name="lawn-size"]:checked')?.value;
+            if (!lawnSize) return;
+            
+            const lightPrice = pricing.weeding[lawnSize].light;
+            const heavyPrice = pricing.weeding[lawnSize].heavy;
+            
+            document.getElementById('light-weeding-description').textContent = `Basic weed removal (+$${lightPrice})`;
+            document.getElementById('heavy-weeding-description').textContent = `Thorough weed removal (+$${heavyPrice})`;
+        }
+
+        function updatePrice() {
+            const service = document.querySelector('input[name="service"]:checked').value;
+            const lawnSize = document.querySelector('input[name="lawn-size"]:checked')?.value;
+            const carSize = document.querySelector('input[name="car-size"]:checked')?.value;
+            const weeding = document.querySelector('input[name="weeding"]:checked')?.value;
+            const carType = document.querySelector('input[name="car-type"]:checked')?.value;
+            const carCondition = document.querySelector('input[name="car-condition"]:checked')?.value;
+            let totalPrice = 0;
+            let breakdown = [];
+
+            // Check if this is a custom service
+            const customService = customServices.find(s => s.id === service);
+            if (customService) {
+                // Handle custom service pricing
+                let basePrice = 0;
+                let baseName = '';
+                
+                switch(customService.pricingType) {
+                    case 'size-based':
+                        if (!lawnSize) return;
+                        basePrice = customService.pricing[lawnSize] || customService.pricing['large-plus'] || 0;
+                        baseName = `${customService.name} (${lawnSize.replace('-', '+')})`;
+                        break;
+                    case 'flat-rate':
+                        basePrice = customService.pricing.price || 0;
+                        baseName = customService.name;
+                        break;
+                    case 'hourly':
+                        const hourlyRate = customService.pricing.hourlyRate || 0;
+                        const minHours = customService.pricing.minHours || 1;
+                        basePrice = hourlyRate * minHours;
+                        baseName = `${customService.name} (${minHours}h minimum)`;
+                        break;
+                    case 'custom':
+                        // For custom options, use the first option as default or show selection needed
+                        const options = Object.keys(customService.pricing.options || {});
+                        if (options.length > 0) {
+                            const firstOption = options[0];
+                            basePrice = customService.pricing.options[firstOption];
+                            baseName = `${customService.name} (${firstOption})`;
+                        }
+                        break;
+                }
+                
+                // Check for premium pricing options and show all tiers
+                let pricingOptions = [];
+                let autoAppliedPrice = basePrice;
+                let autoAppliedName = 'Regular';
+                
+                // Add discount pricing if available
+                if (customService.discountPricing) {
+                    let discountPrice = 0;
+                    switch(customService.pricingType) {
+                        case 'size-based':
+                            discountPrice = customService.discountPricing.pricing[lawnSize] || basePrice;
+                            break;
+                        case 'flat-rate':
+                            discountPrice = customService.discountPricing.pricing.price || basePrice;
+                            break;
+                        case 'hourly':
+                            const discountRate = customService.discountPricing.pricing.hourlyRate || 0;
+                            const discountHours = customService.discountPricing.pricing.minHours || 1;
+                            discountPrice = discountRate * discountHours;
+                            break;
+                    }
+                    
+                    if (customService.discountPricing.autoApply) {
+                        autoAppliedPrice = discountPrice;
+                        autoAppliedName = customService.discountPricing.name;
+                    } else {
+                        pricingOptions.push({
+                            name: `${customService.discountPricing.name}`,
+                            price: discountPrice,
+                            type: 'discount'
+                        });
+                    }
+                }
+                
+                // Add regular pricing (only if no auto-applied pricing)
+                if (!customService.discountPricing?.autoApply && !customService.premiumPricing?.autoApply && !customService.premiumPlusPricing?.autoApply) {
+                    pricingOptions.push({
+                        name: 'Regular',
+                        price: basePrice,
+                        type: 'regular'
+                    });
+                }
+                
+                // Add premium pricing if available
+                if (customService.premiumPricing) {
+                    let premiumPrice = 0;
+                    switch(customService.pricingType) {
+                        case 'size-based':
+                            premiumPrice = customService.premiumPricing.pricing[lawnSize] || basePrice;
+                            break;
+                        case 'flat-rate':
+                            premiumPrice = customService.premiumPricing.pricing.price || basePrice;
+                            break;
+                        case 'hourly':
+                            const premiumRate = customService.premiumPricing.pricing.hourlyRate || 0;
+                            const premiumHours = customService.premiumPricing.pricing.minHours || 1;
+                            premiumPrice = premiumRate * premiumHours;
+                            break;
+                    }
+                    
+                    if (customService.premiumPricing.autoApply) {
+                        autoAppliedPrice = premiumPrice;
+                        autoAppliedName = customService.premiumPricing.name;
+                    } else {
+                        pricingOptions.push({
+                            name: customService.premiumPricing.name,
+                            price: premiumPrice,
+                            type: 'premium'
+                        });
+                    }
+                }
+                
+                // Add premium plus pricing if available
+                if (customService.premiumPlusPricing) {
+                    let premiumPlusPrice = 0;
+                    switch(customService.pricingType) {
+                        case 'size-based':
+                            premiumPlusPrice = customService.premiumPlusPricing.pricing[lawnSize] || basePrice;
+                            break;
+                        case 'flat-rate':
+                            premiumPlusPrice = customService.premiumPlusPricing.pricing.price || basePrice;
+                            break;
+                        case 'hourly':
+                            const premiumPlusRate = customService.premiumPlusPricing.pricing.hourlyRate || 0;
+                            const premiumPlusHours = customService.premiumPlusPricing.pricing.minHours || 1;
+                            premiumPlusPrice = premiumPlusRate * premiumPlusHours;
+                            break;
+                    }
+                    
+                    if (customService.premiumPlusPricing.autoApply) {
+                        autoAppliedPrice = premiumPlusPrice;
+                        autoAppliedName = customService.premiumPlusPricing.name;
+                    } else {
+                        pricingOptions.push({
+                            name: customService.premiumPlusPricing.name,
+                            price: premiumPlusPrice,
+                            type: 'premium-plus'
+                        });
+                    }
+                }
+                
+                // Show pricing tiers section if there are multiple options
+                if (pricingOptions.length > 1 || (pricingOptions.length > 0 && autoAppliedName !== 'Regular')) {
+                    showPricingTiers(pricingOptions, autoAppliedPrice, autoAppliedName, baseName);
+                } else {
+                    hidePricingTiers();
+                }
+                
+                // Display pricing based on auto-apply settings
+                if (pricingOptions.length > 0) {
+                    // Show all available pricing options
+                    const allPrices = [...pricingOptions.map(p => p.price)];
+                    if (autoAppliedName !== 'Regular') {
+                        allPrices.push(autoAppliedPrice);
+                    }
+                    
+                    const minPrice = Math.min(...allPrices);
+                    const maxPrice = Math.max(...allPrices);
+                    
+                    if (minPrice === maxPrice) {
+                        document.getElementById('total-price').textContent = `$${minPrice}`;
+                        document.getElementById('price-breakdown').textContent = `${baseName} - ${autoAppliedName}: $${autoAppliedPrice}`;
+                    } else {
+                        document.getElementById('total-price').textContent = `$${minPrice}-$${maxPrice}`;
+                        document.getElementById('price-breakdown').textContent = `${baseName} - Multiple pricing options available`;
+                    }
+                } else {
+                    // Only auto-applied pricing available
+                    totalPrice = autoAppliedPrice;
+                    document.getElementById('total-price').textContent = `$${totalPrice}`;
+                    document.getElementById('price-breakdown').textContent = `${baseName} - ${autoAppliedName}: $${autoAppliedPrice}`;
+                }
+                return;
+            } else {
+                // Hide pricing tiers for regular services
+                hidePricingTiers();
+            }
+
+            // Services that include car cleaning
+            const hasCarCleaning = ['car-cleaning', 'weeding-car', 'mowing-car', 'full-service'].includes(service);
+            // Services that include weeding
+            const hasWeeding = ['weeding', 'mowing-weeding', 'weeding-car', 'full-service'].includes(service);
+            // Services that include mowing
+            const hasMowing = ['mowing', 'mowing-weeding', 'mowing-car', 'full-service'].includes(service);
+            // Snow removal service
+            const isSnowRemoval = service === 'snow-removal';
+
+            // Update weeding descriptions when lawn size changes
+            if (hasWeeding || service === 'weeding') {
+                updateWeedingDescriptions();
+            }
+
+            // Calculate snow removal
+            if (isSnowRemoval) {
+                const snowDepth = document.querySelector('input[name="snow-depth"]:checked')?.value;
+                const iceThickness = document.querySelector('input[name="ice-thickness"]:checked')?.value;
+                
+                if (!snowDepth) return;
+                
+                const snowPrice = pricing['snow-removal'][snowDepth];
+                totalPrice += snowPrice;
+                
+                let snowDescription = '';
+                switch(snowDepth) {
+                    case 'skim':
+                        snowDescription = 'Small skim of snow';
+                        break;
+                    case 'half-foot':
+                        snowDescription = 'Half foot or higher';
+                        break;
+                    case 'one-foot':
+                        snowDescription = '1 foot or higher';
+                        break;
+                }
+                breakdown.push(snowDescription);
+                
+                if (iceThickness) {
+                    const icePrice = pricing['snow-removal'].ice[iceThickness];
+                    totalPrice += icePrice;
+                    
+                    let iceDescription = '';
+                    switch(iceThickness) {
+                        case 'inch-or-less':
+                            iceDescription = 'Ice removal: 1 inch or less';
+                            break;
+                        case 'two-to-four':
+                            iceDescription = 'Ice removal: 2-4 inches';
+                            break;
+                        case 'five-to-ten':
+                            iceDescription = 'Ice removal: 5-10 inches';
+                            break;
+                        case 'over-foot':
+                            iceDescription = 'Ice removal: Over 1 foot';
+                            break;
+                    }
+                    breakdown.push(`${iceDescription} (+$${icePrice})`);
+                }
+            }
+
+            // Calculate lawn services
+            if (hasMowing || (hasWeeding && service === 'weeding')) {
+                if (!lawnSize) return;
+                
+                if (hasMowing) {
+                    const mowingPrice = pricing.mowing[lawnSize];
+                    if (lawnSize === 'large-plus') {
+                        totalPrice += mowingPrice.min;
+                        breakdown.push(`${lawnSize.charAt(0).toUpperCase() + lawnSize.slice(1).replace('-', '+')} lawn mowing ($${mowingPrice.min}-$${mowingPrice.max})`);
+                    } else {
+                        totalPrice += mowingPrice;
+                        breakdown.push(`${lawnSize.charAt(0).toUpperCase() + lawnSize.slice(1)} lawn mowing`);
+                    }
+                }
+
+                if (hasWeeding && weeding) {
+                    const weedingCost = pricing.weeding[lawnSize][weeding];
+                    totalPrice += weedingCost;
+                    breakdown.push(`${weeding} weeding (+$${weedingCost})`);
+                } else if (service === 'weeding') {
+                    // Weeding only service
+                    const weedingCost = pricing.weeding[lawnSize][weeding || 'light'];
+                    totalPrice += weedingCost;
+                    breakdown.push(`${(weeding || 'light')} weeding`);
+                }
+            }
+
+            // Calculate car cleaning
+            if (hasCarCleaning) {
+                if (!carSize) return;
+                
+                const carPrice = pricing['car-cleaning'][carSize];
+                const conditionCost = carCondition ? pricing['car-condition'][carCondition] : 0;
+                totalPrice += carPrice + conditionCost;
+                
+                let carBreakdown = `${carSize.charAt(0).toUpperCase() + carSize.slice(1)} vehicle cleaning`;
+                
+                if (conditionCost > 0) {
+                    carBreakdown += ` + heavy dirt (+$${conditionCost})`;
+                }
+                breakdown.push(carBreakdown);
+            }
+
+            // Display pricing
+            const isLargePlusRange = lawnSize === 'large-plus' && hasMowing;
+            
+            if (isLargePlusRange) {
+                const maxPrice = totalPrice + 5;
+                document.getElementById('total-price').textContent = `$${totalPrice}-$${maxPrice}`;
+            } else {
+                document.getElementById('total-price').textContent = `$${totalPrice}`;
+            }
+            document.getElementById('price-breakdown').textContent = breakdown.join(' + ');
+        }
+
+        function toggleServiceOptions() {
+            const service = document.querySelector('input[name="service"]:checked').value;
+            const weedingOptions = document.getElementById('weeding-options');
+            const vehicleDetails = document.getElementById('vehicle-details');
+            const lawnSizeSelection = document.getElementById('lawn-size-selection');
+            const snowOptions = document.getElementById('snow-options');
+            
+            // Clear current size selections
+            document.querySelectorAll('input[name="lawn-size"]').forEach(input => input.checked = false);
+            document.querySelectorAll('input[name="car-size"]').forEach(input => input.checked = false);
+            
+            // Clear pricing tier selections when service changes
+            selectedPricingTiers = [];
+            document.querySelectorAll('#pricing-tiers-container > div').forEach(tier => {
+                tier.classList.remove('ring-4', 'ring-primary', 'ring-opacity-50');
+            });
+            
+            // Check if this is a custom service
+            const customService = customServices.find(s => s.id === service);
+            if (customService) {
+                // Handle custom service options
+                weedingOptions.classList.add('hidden');
+                vehicleDetails.classList.add('hidden');
+                snowOptions.classList.add('hidden');
+                
+                if (customService.pricingType === 'size-based') {
+                    lawnSizeSelection.classList.remove('hidden');
+                    document.getElementById('small').checked = true;
+                } else {
+                    lawnSizeSelection.classList.add('hidden');
+                }
+                return;
+            }
+            
+            // Snow removal service
+            if (service === 'snow-removal') {
+                lawnSizeSelection.classList.add('hidden');
+                vehicleDetails.classList.add('hidden');
+                weedingOptions.classList.add('hidden');
+                snowOptions.classList.remove('hidden');
+                return;
+            } else {
+                snowOptions.classList.add('hidden');
+            }
+            
+            // Services that include car cleaning
+            const hasCarCleaning = ['car-cleaning', 'weeding-car', 'mowing-car', 'full-service'].includes(service);
+            // Services that include weeding
+            const hasWeeding = ['weeding', 'mowing-weeding', 'weeding-car', 'full-service'].includes(service);
+            // Services that include lawn work (mowing or weeding)
+            const hasLawnWork = ['mowing', 'weeding', 'mowing-weeding', 'weeding-car', 'mowing-car', 'full-service'].includes(service);
+            
+            if (hasCarCleaning && !hasLawnWork) {
+                // Car cleaning only
+                lawnSizeSelection.classList.add('hidden');
+                vehicleDetails.classList.remove('hidden');
+                weedingOptions.classList.add('hidden');
+                document.getElementById('compact-car').checked = true;
+            } else if (hasLawnWork && !hasCarCleaning) {
+                // Lawn work only
+                lawnSizeSelection.classList.remove('hidden');
+                vehicleDetails.classList.add('hidden');
+                document.getElementById('small').checked = true;
+                
+                if (hasWeeding) {
+                    weedingOptions.classList.remove('hidden');
+                } else {
+                    weedingOptions.classList.add('hidden');
+                }
+            } else if (hasCarCleaning && hasLawnWork) {
+                // Combination services - show both
+                lawnSizeSelection.classList.remove('hidden');
+                vehicleDetails.classList.remove('hidden');
+                document.getElementById('small').checked = true;
+                document.getElementById('compact-car').checked = true;
+                
+                if (hasWeeding) {
+                    weedingOptions.classList.remove('hidden');
+                } else {
+                    weedingOptions.classList.add('hidden');
+                }
+            }
+        }
+
+        function getServiceDetails() {
+            const service = document.querySelector('input[name="service"]:checked').value;
+            const lawnSize = document.querySelector('input[name="lawn-size"]:checked')?.value;
+            const carSize = document.querySelector('input[name="car-size"]:checked')?.value;
+            const weeding = document.querySelector('input[name="weeding"]:checked')?.value;
+            const carType = document.querySelector('input[name="car-type"]:checked')?.value;
+            const carCondition = document.querySelector('input[name="car-condition"]:checked')?.value;
+            const snowDepth = document.querySelector('input[name="snow-depth"]:checked')?.value;
+            const iceThickness = document.querySelector('input[name="ice-thickness"]:checked')?.value;
+
+            const address = document.getElementById('customer-address').value;
+            const price = document.getElementById('total-price').textContent;
+
+            // Validate address
+            if (!address.trim()) {
+                alert('Please enter your address before proceeding.');
+                document.getElementById('customer-address').focus();
+                return null;
+            }
+
+            let message = '';
+            
+            // Check if it's a custom service
+            const customService = customServices.find(s => s.id === service);
+            
+            if (customService) {
+                message += `Service: ${customService.name}\n`;
+                message += `Description: ${customService.description}\n`;
+                
+                // Add pricing tier information if selected
+                if (selectedPricingTiers.length > 0) {
+                    message += `Selected Pricing Tiers:\n`;
+                    selectedPricingTiers.forEach(tier => {
+                        message += `  • ${tier.name}: $${tier.price}\n`;
+                    });
+                    const totalTierPrice = selectedPricingTiers.reduce((sum, tier) => sum + tier.price, 0);
+                    message += `  Total Selected: $${totalTierPrice}\n`;
+                }
+                
+                if (lawnSize && customService.pricingType === 'size-based') {
+                    message += `Size: ${lawnSize.charAt(0).toUpperCase() + lawnSize.slice(1).replace('-', '+')}\n`;
+                }
+            } else if (service === 'snow-removal') {
+                // Snow removal service
+                message += `Service: Snow Removal\n`;
+                
+                if (snowDepth) {
+                    let depthLabel = '';
+                    switch(snowDepth) {
+                        case 'skim':
+                            depthLabel = 'Small Skim (less than 3 inches)';
+                            break;
+                        case 'half-foot':
+                            depthLabel = 'Half Foot or Higher (6+ inches)';
+                            break;
+                        case 'one-foot':
+                            depthLabel = '1 Foot or Higher (12+ inches)';
+                            break;
+                    }
+                    message += `Snow Depth: ${depthLabel}\n`;
+                }
+                
+                if (iceThickness) {
+                    let iceLabel = '';
+                    switch(iceThickness) {
+                        case 'inch-or-less':
+                            iceLabel = '1 Inch or Less (+$10)';
+                            break;
+                        case 'two-to-four':
+                            iceLabel = '2-4 Inches (+$15)';
+                            break;
+                        case 'five-to-ten':
+                            iceLabel = '5-10 Inches (+$20)';
+                            break;
+                        case 'over-foot':
+                            iceLabel = 'Over 1 Foot (+$25)';
+                            break;
+                    }
+                    message += `Ice Removal: ${iceLabel}\n`;
+                }
+            } else {
+                // Service type mapping for regular services
+                const serviceNames = {
+                    'mowing': 'Mowing Only',
+                    'weeding': 'Weeding Only',
+                    'mowing-weeding': 'Mowing + Weeding',
+                    'car-cleaning': 'Car Cleaning Only',
+                    'weeding-car': 'Weeding + Car Cleaning',
+                    'mowing-car': 'Mowing + Car Cleaning',
+                    'full-service': 'Full Service (Mowing + Weeding + Car Cleaning)'
+                };
+                
+                message += `Service: ${serviceNames[service] || service}\n`;
+                
+                // Add lawn details if applicable
+                if (lawnSize) {
+                    message += `Lawn Size: ${lawnSize.charAt(0).toUpperCase() + lawnSize.slice(1).replace('-', '+')}\n`;
+                    if (weeding) {
+                        message += `Weeding Level: ${weeding.charAt(0).toUpperCase() + weeding.slice(1)}\n`;
+                    }
+                }
+                
+                // Add car details if applicable
+                if (carSize) {
+                    message += `Vehicle Type: ${carSize.charAt(0).toUpperCase() + carSize.slice(1)}\n`;
+                    if (carCondition) {
+                        message += `Condition: ${carCondition.charAt(0).toUpperCase() + carCondition.slice(1)} dirt\n`;
+                    }
+                }
+            }
+            
+            message += `Address: ${address}\n`;
+            message += `Estimated Price: ${price}`;
+
+            return message;
+        }
+
+        function sendEmail(subject, message) {
+            const encodedSubject = encodeURIComponent(subject);
+            const encodedBody = encodeURIComponent(message);
+            const mailtoLink = `mailto:${businessEmail}?subject=${encodedSubject}&body=${encodedBody}`;
+            window.location.href = mailtoLink;
+        }
+        
+        function copyToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text);
+            } else {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                textArea.style.top = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                document.execCommand('copy');
+                textArea.remove();
+            }
+        }
+
+        function requestQuote() {
+            const serviceDetails = getServiceDetails();
+            if (!serviceDetails) return;
+
+            const message = `New Quote Request:\n\n${serviceDetails}`;
+            sendEmail('New Quote Request', message);
+            alert('Opening your default email app to send the quote request to Marshall.Damien!');
+        }
+
+        function scheduleService() {
+            const serviceDetails = getServiceDetails();
+            if (!serviceDetails) return;
+
+            // Get scheduling preferences
+            const preferredDate = document.getElementById('preferred-date').value;
+            const preferredTime = document.getElementById('preferred-time').value;
+            const specialInstructions = document.getElementById('special-instructions').value;
+
+            let message = `Service Booking Request:\n\n${serviceDetails}\n\n`;
+            
+            // Add scheduling information
+            message += `SCHEDULING PREFERENCES:\n`;
+            if (preferredDate) {
+                const dateObj = new Date(preferredDate);
+                const formattedDate = dateObj.toLocaleDateString('en-US', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+                message += `Preferred Date: ${formattedDate}\n`;
+            } else {
+                message += `Preferred Date: Not specified (please contact me to arrange)\n`;
+            }
+            
+            if (preferredTime) {
+                const timeLabels = {
+                    'morning': 'Morning (8AM - 12PM)',
+                    'afternoon': 'Afternoon (12PM - 5PM)',
+                    'evening': 'Evening (5PM - 7PM)',
+                    'flexible': 'I\'m flexible with timing'
+                };
+                message += `Preferred Time: ${timeLabels[preferredTime]}\n`;
+            } else {
+                message += `Preferred Time: Not specified\n`;
+            }
+            
+            if (specialInstructions.trim()) {
+                message += `Special Instructions: ${specialInstructions.trim()}\n`;
+            }
+            
+            message += `\nPlease confirm this booking and let me know the exact time that works best. Thank you!`;
+
+            sendEmail('Service Booking Request', message);
+            alert('Opening your default email app to send the service booking request to Marshall.Damien!');
+        }
+
+
+
+        // Event listeners
+        document.querySelectorAll('input[name="service"]').forEach(radio => {
+            radio.addEventListener('change', () => {
+                toggleServiceOptions();
+                updatePrice();
+            });
+        });
+
+        document.querySelectorAll('input[name="lawn-size"]').forEach(radio => {
+            radio.addEventListener('change', updatePrice);
+        });
+
+        document.querySelectorAll('input[name="car-size"]').forEach(radio => {
+            radio.addEventListener('change', updatePrice);
+        });
+
+        document.querySelectorAll('input[name="weeding"]').forEach(radio => {
+            radio.addEventListener('change', updatePrice);
+        });
+
+        document.querySelectorAll('input[name="car-type"]').forEach(radio => {
+            radio.addEventListener('change', updatePrice);
+        });
+
+        document.querySelectorAll('input[name="car-condition"]').forEach(radio => {
+            radio.addEventListener('change', updatePrice);
+        });
+
+        document.querySelectorAll('input[name="snow-depth"]').forEach(radio => {
+            radio.addEventListener('change', updatePrice);
+        });
+
+        document.querySelectorAll('input[name="ice-thickness"]').forEach(radio => {
+            radio.addEventListener('change', updatePrice);
+        });
+
+        // AI Assistant Functions
+        function setAICommand(command) {
+            document.getElementById('ai-input').value = command;
+        }
+
+        function showAIResponse(message, isSuccess = true) {
+            const responseDiv = document.getElementById('ai-response');
+            const messageDiv = document.getElementById('ai-message');
+            
+            messageDiv.innerHTML = message;
+            responseDiv.classList.remove('hidden');
+            
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                responseDiv.classList.add('hidden');
+            }, 5000);
+        }
+
+        function processAICommand() {
+            const command = document.getElementById('ai-input').value.toLowerCase().trim();
+            
+            if (!command) {
+                showAIResponse('Please enter a command first!', false);
+                return;
+            }
+
+            let changes = [];
+            let success = false;
+
+            try {
+                // Parse mowing price changes
+                if (command.includes('mowing')) {
+                    if (command.includes('small')) {
+                        const price = extractPrice(command);
+                        if (price !== null) {
+                            pricing.mowing.small = price;
+                            changes.push(`Small mowing: $${price}`);
+                            success = true;
+                        }
+                    }
+                    if (command.includes('medium')) {
+                        const price = extractPrice(command);
+                        if (price !== null) {
+                            pricing.mowing.medium = price;
+                            changes.push(`Medium mowing: $${price}`);
+                            success = true;
+                        }
+                    }
+                    if (command.includes('large') && !command.includes('large+')) {
+                        const price = extractPrice(command);
+                        if (price !== null) {
+                            pricing.mowing.large = price;
+                            changes.push(`Large mowing: $${price}`);
+                            success = true;
+                        }
+                    }
+                    if (command.includes('large+') || command.includes('large plus')) {
+                        const price = extractPrice(command);
+                        if (price !== null) {
+                            pricing.mowing['large-plus'].min = price;
+                            pricing.mowing['large-plus'].max = price + 5;
+                            changes.push(`Large+ mowing: $${price}-$${price + 5}`);
+                            success = true;
+                        }
+                    }
+                    
+                    // Handle "all mowing" commands
+                    if (command.includes('all mowing') || (command.includes('mowing') && !command.includes('small') && !command.includes('medium') && !command.includes('large'))) {
+                        if (command.includes('increase') || command.includes('add')) {
+                            const increase = extractPrice(command) || 5;
+                            pricing.mowing.small += increase;
+                            pricing.mowing.medium += increase;
+                            pricing.mowing.large += increase;
+                            pricing.mowing['large-plus'].min += increase;
+                            pricing.mowing['large-plus'].max += increase;
+                            changes.push(`All mowing prices increased by $${increase}`);
+                            success = true;
+                        } else if (command.includes('decrease') || command.includes('reduce')) {
+                            const decrease = extractPrice(command) || 5;
+                            pricing.mowing.small = Math.max(5, pricing.mowing.small - decrease);
+                            pricing.mowing.medium = Math.max(5, pricing.mowing.medium - decrease);
+                            pricing.mowing.large = Math.max(5, pricing.mowing.large - decrease);
+                            pricing.mowing['large-plus'].min = Math.max(5, pricing.mowing['large-plus'].min - decrease);
+                            pricing.mowing['large-plus'].max = Math.max(10, pricing.mowing['large-plus'].max - decrease);
+                            changes.push(`All mowing prices decreased by $${decrease}`);
+                            success = true;
+                        }
+                    }
+                }
+
+                // Parse car cleaning price changes
+                if (command.includes('car')) {
+                    if (command.includes('compact')) {
+                        const price = extractPrice(command);
+                        if (price !== null) {
+                            pricing['car-cleaning'].compact = price;
+                            changes.push(`Compact car cleaning: $${price}`);
+                            success = true;
+                        }
+                    }
+                    if (command.includes('suv')) {
+                        const price = extractPrice(command);
+                        if (price !== null) {
+                            pricing['car-cleaning'].suv = price;
+                            changes.push(`SUV cleaning: $${price}`);
+                            success = true;
+                        }
+                    }
+                    if (command.includes('van')) {
+                        const price = extractPrice(command);
+                        if (price !== null) {
+                            pricing['car-cleaning'].van = price;
+                            changes.push(`Van cleaning: $${price}`);
+                            success = true;
+                        }
+                    }
+                    
+                    // Handle "all car" commands
+                    if (command.includes('all car') || (command.includes('car') && !command.includes('compact') && !command.includes('suv') && !command.includes('van'))) {
+                        if (command.includes('round')) {
+                            pricing['car-cleaning'].compact = Math.round(pricing['car-cleaning'].compact / 5) * 5;
+                            pricing['car-cleaning'].suv = Math.round(pricing['car-cleaning'].suv / 5) * 5;
+                            pricing['car-cleaning'].van = Math.round(pricing['car-cleaning'].van / 5) * 5;
+                            changes.push('All car prices rounded to nearest $5');
+                            success = true;
+                        } else if (command.includes('increase') || command.includes('add') || command.includes('more expensive')) {
+                            const increase = extractPrice(command) || 5;
+                            pricing['car-cleaning'].compact += increase;
+                            pricing['car-cleaning'].suv += increase;
+                            pricing['car-cleaning'].van += increase;
+                            changes.push(`All car cleaning prices increased by $${increase}`);
+                            success = true;
+                        }
+                    }
+                }
+
+                // Parse weeding price changes
+                if (command.includes('weeding')) {
+                    const sizes = ['small', 'medium', 'large', 'large-plus'];
+                    const types = ['light', 'heavy'];
+                    
+                    if (command.includes('double') && command.includes('heavy')) {
+                        sizes.forEach(size => {
+                            const sizeKey = size === 'large-plus' ? 'large-plus' : size;
+                            pricing.weeding[sizeKey].heavy = pricing.weeding[sizeKey].light * 2;
+                        });
+                        changes.push('Heavy weeding set to double light weeding prices');
+                        success = true;
+                    } else {
+                        // Handle specific size/type combinations
+                        sizes.forEach(size => {
+                            if (command.includes(size.replace('-', ' ')) || command.includes(size.replace('-', '+'))) {
+                                types.forEach(type => {
+                                    if (command.includes(type)) {
+                                        const price = extractPrice(command);
+                                        if (price !== null) {
+                                            const sizeKey = size === 'large-plus' ? 'large-plus' : size;
+                                            pricing.weeding[sizeKey][type] = price;
+                                            changes.push(`${size.replace('-', '+')} ${type} weeding: $${price}`);
+                                            success = true;
+                                        }
+                                    }
+                                });
+                            }
+                        });
+                    }
+                }
+
+                // Handle heavy dirt surcharge
+                if (command.includes('heavy dirt') || command.includes('dirt surcharge')) {
+                    const price = extractPrice(command);
+                    if (price !== null) {
+                        pricing['car-condition'].heavy = price;
+                        changes.push(`Heavy dirt surcharge: $${price}`);
+                        success = true;
+                    }
+                }
+
+                if (success) {
+                    loadCurrentPricing(); // Refresh the admin panel inputs
+                    updatePrice(); // Update the displayed price
+                    showAIResponse(`✅ Successfully updated:<br>• ${changes.join('<br>• ')}`);
+                    document.getElementById('ai-input').value = ''; // Clear input
+                } else {
+                    showAIResponse(`❌ I couldn't understand that command. Try something like:<br>• "Set small mowing to $15"<br>• "Increase all car cleaning by $5"<br>• "Make heavy weeding double light weeding"`, false);
+                }
+
+            } catch (error) {
+                showAIResponse('❌ Error processing command. Please try again.', false);
+            }
+        }
+
+        function extractPrice(text) {
+            // Look for price patterns like $15, 15, $5, etc.
+            const priceMatch = text.match(/\$?(\d+)/);
+            return priceMatch ? parseInt(priceMatch[1]) : null;
+        }
+
+        // Add Enter key support for AI input
+        document.addEventListener('DOMContentLoaded', function() {
+            const aiInput = document.getElementById('ai-input');
+            if (aiInput) {
+                aiInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        processAICommand();
+                    }
+                });
+            }
+        });
+
+        // Admin functions
+        let loginAttempts = 0;
+        const maxAttempts = 3;
+
+        function showAdminLogin() {
+            document.getElementById('admin-modal').classList.remove('hidden');
+        }
+
+        function hideAdminLogin() {
+            document.getElementById('admin-modal').classList.add('hidden');
+            document.getElementById('admin-username').value = '';
+            document.getElementById('admin-password').value = '';
+            hideLoginMessage();
+        }
+
+        function showLoginMessage(message, isError = true) {
+            const messageDiv = document.getElementById('login-message');
+            messageDiv.textContent = message;
+            messageDiv.className = `p-3 rounded-lg text-center font-medium ${isError ? 'bg-red-600/20 border border-red-500 text-red-200' : 'bg-green-600/20 border border-green-500 text-green-200'}`;
+            messageDiv.classList.remove('hidden');
+        }
+
+        function hideLoginMessage() {
+            document.getElementById('login-message').classList.add('hidden');
+        }
+
+        function adminLogin() {
+            const username = document.getElementById('admin-username').value;
+            const password = document.getElementById('admin-password').value;
+            
+            if (username === 'Dammar12' && password === 'Marshallrocks200012') {
+                // Reset attempts on successful login
+                loginAttempts = 0;
+                showLoginMessage('Login successful! Welcome, Admin.', false);
+                setTimeout(() => {
+                    hideAdminLogin();
+                    document.getElementById('admin-panel').classList.remove('hidden');
+                    loadCurrentPricing();
+                }, 1500);
+            } else {
+                loginAttempts++;
+                const remainingAttempts = maxAttempts - loginAttempts;
+                
+                if (loginAttempts >= maxAttempts) {
+                    showLoginMessage('Too many failed login attempts. Redirecting for security.');
+                    setTimeout(() => {
+                        // Try multiple methods to close/redirect the tab
+                        try {
+                            // First try to close the tab
+                            window.close();
+                        } catch (e) {
+                            // If closing fails, try redirecting to search engines
+                            const searchEngines = [
+                                'https://www.google.com/search?q=lawn+care+services',
+                                'https://www.bing.com/search?q=lawn+care+services',
+                                'https://search.yahoo.com/search?p=lawn+care+services',
+                                'https://www.youtube.com/results?search_query=lawn+care+services',
+                                'https://duckduckgo.com/?q=lawn+care+services',
+                                'https://search.aol.com/aol/search?q=lawn+care+services',
+                                'https://www.ecosia.org/search?q=lawn+care+services',
+                                'https://www.qwant.com/?q=lawn+care+services',
+                                'https://www.ask.com/web?q=lawn+care+services',
+                                'https://www.dogpile.com/serp?q=lawn+care+services',
+                                'https://yandex.com/search/?text=lawn+care+services',
+                                'https://www.startpage.com/sp/search?query=lawn+care+services',
+                                'https://swisscows.com/web?query=lawn+care+services',
+                                'https://search.brave.com/search?q=lawn+care+services'
+                            ];
+                            
+                            // Pick a random search engine
+                            const randomEngine = searchEngines[Math.floor(Math.random() * searchEngines.length)];
+                            
+                            // Replace the current page location
+                            window.location.replace(randomEngine);
+                        }
+                    }, 2000);
+                } else if (remainingAttempts === 1) {
+                    showLoginMessage('Wrong login. One try remaining before tab closes.');
+                } else {
+                    showLoginMessage(`Wrong login. Exiting tab in ${remainingAttempts} more wrong tries.`);
+                }
+                
+                // Clear the input fields
+                document.getElementById('admin-username').value = '';
+                document.getElementById('admin-password').value = '';
+            }
+        }
+
+        function logoutAdmin() {
+            document.getElementById('admin-panel').classList.add('hidden');
+            alert('Logged out successfully.');
+        }
+
+        function loadCurrentPricing() {
+            // Load current pricing into admin panel
+            document.getElementById('price-mowing-small').value = pricing.mowing.small;
+            document.getElementById('price-mowing-medium').value = pricing.mowing.medium;
+            document.getElementById('price-mowing-large').value = pricing.mowing.large;
+            document.getElementById('price-mowing-large-plus-min').value = pricing.mowing['large-plus'].min;
+            document.getElementById('price-mowing-large-plus-max').value = pricing.mowing['large-plus'].max;
+            
+            document.getElementById('price-car-compact').value = pricing['car-cleaning'].compact;
+            document.getElementById('price-car-suv').value = pricing['car-cleaning'].suv;
+            document.getElementById('price-car-van').value = pricing['car-cleaning'].van;
+            document.getElementById('price-car-heavy').value = pricing['car-condition'].heavy;
+            
+            // Load weeding prices by size
+            document.getElementById('price-weeding-small-light').value = pricing.weeding.small.light;
+            document.getElementById('price-weeding-small-heavy').value = pricing.weeding.small.heavy;
+            document.getElementById('price-weeding-medium-light').value = pricing.weeding.medium.light;
+            document.getElementById('price-weeding-medium-heavy').value = pricing.weeding.medium.heavy;
+            document.getElementById('price-weeding-large-light').value = pricing.weeding.large.light;
+            document.getElementById('price-weeding-large-heavy').value = pricing.weeding.large.heavy;
+            document.getElementById('price-weeding-large-plus-light').value = pricing.weeding['large-plus'].light;
+            document.getElementById('price-weeding-large-plus-heavy').value = pricing.weeding['large-plus'].heavy;
+        }
+
+        function savePricing() {
+            // Update pricing object with new values
+            pricing.mowing.small = parseInt(document.getElementById('price-mowing-small').value);
+            pricing.mowing.medium = parseInt(document.getElementById('price-mowing-medium').value);
+            pricing.mowing.large = parseInt(document.getElementById('price-mowing-large').value);
+            pricing.mowing['large-plus'].min = parseInt(document.getElementById('price-mowing-large-plus-min').value);
+            pricing.mowing['large-plus'].max = parseInt(document.getElementById('price-mowing-large-plus-max').value);
+            
+            pricing['car-cleaning'].compact = parseInt(document.getElementById('price-car-compact').value);
+            pricing['car-cleaning'].suv = parseInt(document.getElementById('price-car-suv').value);
+            pricing['car-cleaning'].van = parseInt(document.getElementById('price-car-van').value);
+            pricing['car-condition'].heavy = parseInt(document.getElementById('price-car-heavy').value);
+            
+            // Update weeding prices by size
+            pricing.weeding.small.light = parseInt(document.getElementById('price-weeding-small-light').value);
+            pricing.weeding.small.heavy = parseInt(document.getElementById('price-weeding-small-heavy').value);
+            pricing.weeding.medium.light = parseInt(document.getElementById('price-weeding-medium-light').value);
+            pricing.weeding.medium.heavy = parseInt(document.getElementById('price-weeding-medium-heavy').value);
+            pricing.weeding.large.light = parseInt(document.getElementById('price-weeding-large-light').value);
+            pricing.weeding.large.heavy = parseInt(document.getElementById('price-weeding-large-heavy').value);
+            pricing.weeding['large-plus'].light = parseInt(document.getElementById('price-weeding-large-plus-light').value);
+            pricing.weeding['large-plus'].heavy = parseInt(document.getElementById('price-weeding-large-plus-heavy').value);
+            
+            // Update the displayed price
+            updatePrice();
+            
+            alert('Pricing updated successfully!');
+        }
+
+        // Custom Services Management
+        function updatePricingInputs() {
+            const pricingType = document.getElementById('new-service-pricing-type').value;
+            const pricingInputs = document.getElementById('pricing-inputs');
+            
+            let html = '';
+            
+            switch(pricingType) {
+                case 'size-based':
+                    html = `
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2">
+                                <label class="text-white text-sm w-16">Small:</label>
+                                <input type="number" id="price-small" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="10">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="text-white text-sm w-16">Medium:</label>
+                                <input type="number" id="price-medium" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="15">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="text-white text-sm w-16">Large:</label>
+                                <input type="number" id="price-large" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="20">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="text-white text-sm w-16">Large+:</label>
+                                <input type="number" id="price-large-plus" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="25">
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'flat-rate':
+                    html = `
+                        <div>
+                            <label class="block text-white text-sm mb-1">Fixed Price ($)</label>
+                            <input type="number" id="price-flat" class="w-full p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="50">
+                        </div>
+                    `;
+                    break;
+                case 'hourly':
+                    html = `
+                        <div class="space-y-2">
+                            <div>
+                                <label class="block text-white text-sm mb-1">Hourly Rate ($)</label>
+                                <input type="number" id="price-hourly" class="w-full p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="25">
+                            </div>
+                            <div>
+                                <label class="block text-white text-sm mb-1">Minimum Hours</label>
+                                <input type="number" id="min-hours" class="w-full p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="2" step="0.5">
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'custom':
+                    html = `
+                        <div id="custom-options">
+                            <div class="space-y-2">
+                                <div class="flex items-center gap-2">
+                                    <input type="text" id="option-name-1" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="Option name">
+                                    <input type="number" id="option-price-1" class="w-20 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="Price">
+                                </div>
+                            </div>
+                            <button type="button" onclick="addCustomOption()" class="mt-2 text-xs bg-slate-600 text-white px-3 py-1 rounded hover:bg-slate-500">+ Add Option</button>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            pricingInputs.innerHTML = html;
+            
+            // Also update premium, premium plus, and discount pricing inputs
+            updatePremiumPricingInputs();
+            updatePremiumPlusPricingInputs();
+            updateDiscountPricingInputs();
+        }
+
+        function togglePremiumPricing() {
+            const checkbox = document.getElementById('enable-premium-pricing');
+            const inputs = document.getElementById('premium-pricing-inputs');
+            
+            if (checkbox.checked) {
+                inputs.classList.remove('hidden');
+                updatePremiumPricingInputs();
+            } else {
+                inputs.classList.add('hidden');
+            }
+        }
+
+        function togglePremiumPlusPricing() {
+            const checkbox = document.getElementById('enable-premium-plus-pricing');
+            const inputs = document.getElementById('premium-plus-pricing-inputs');
+            
+            if (checkbox.checked) {
+                inputs.classList.remove('hidden');
+                updatePremiumPlusPricingInputs();
+            } else {
+                inputs.classList.add('hidden');
+            }
+        }
+
+        function toggleDiscountPricing() {
+            const checkbox = document.getElementById('enable-discount-pricing');
+            const inputs = document.getElementById('discount-pricing-inputs');
+            
+            if (checkbox.checked) {
+                inputs.classList.remove('hidden');
+                updateDiscountPricingInputs();
+            } else {
+                inputs.classList.add('hidden');
+            }
+        }
+
+        function updatePremiumPricingInputs() {
+            const pricingType = document.getElementById('new-service-pricing-type').value;
+            const premiumPricingValues = document.getElementById('premium-pricing-values');
+            const isEnabled = document.getElementById('enable-premium-pricing').checked;
+            
+            if (!isEnabled) return;
+            
+            let html = '';
+            
+            switch(pricingType) {
+                case 'size-based':
+                    html = `
+                        <div class="space-y-2">
+                            <label class="block text-slate-300 text-sm mb-1">Premium Prices (Higher than regular)</label>
+                            <div class="flex items-center gap-2">
+                                <label class="text-slate-300 text-sm w-16">Small:</label>
+                                <input type="number" id="premium-price-small" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="15">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="text-slate-300 text-sm w-16">Medium:</label>
+                                <input type="number" id="premium-price-medium" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="22">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="text-slate-300 text-sm w-16">Large:</label>
+                                <input type="number" id="premium-price-large" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="30">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="text-slate-300 text-sm w-16">Large+:</label>
+                                <input type="number" id="premium-price-large-plus" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="40">
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'flat-rate':
+                    html = `
+                        <div>
+                            <label class="block text-slate-300 text-sm mb-1">Premium Price ($)</label>
+                            <input type="number" id="premium-price-flat" class="w-full p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="75">
+                        </div>
+                    `;
+                    break;
+                case 'hourly':
+                    html = `
+                        <div class="space-y-2">
+                            <div>
+                                <label class="block text-slate-300 text-sm mb-1">Premium Hourly Rate ($)</label>
+                                <input type="number" id="premium-price-hourly" class="w-full p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="35">
+                            </div>
+                            <div>
+                                <label class="block text-slate-300 text-sm mb-1">Premium Minimum Hours</label>
+                                <input type="number" id="premium-min-hours" class="w-full p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="3" step="0.5">
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'custom':
+                    html = `
+                        <div id="premium-custom-options">
+                            <label class="block text-slate-300 text-sm mb-2">Premium Pricing Options</label>
+                            <div class="space-y-2">
+                                <div class="flex items-center gap-2">
+                                    <input type="text" id="premium-option-name-1" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="Premium option name">
+                                    <input type="number" id="premium-option-price-1" class="w-20 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="Price">
+                                </div>
+                            </div>
+                            <button type="button" onclick="addPremiumCustomOption()" class="mt-2 text-xs bg-slate-600 text-white px-3 py-1 rounded hover:bg-slate-500">+ Add Premium Option</button>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            premiumPricingValues.innerHTML = html;
+        }
+
+        function updatePremiumPlusPricingInputs() {
+            const pricingType = document.getElementById('new-service-pricing-type').value;
+            const premiumPlusPricingValues = document.getElementById('premium-plus-pricing-values');
+            const isEnabled = document.getElementById('enable-premium-plus-pricing').checked;
+            
+            if (!isEnabled) return;
+            
+            let html = '';
+            
+            switch(pricingType) {
+                case 'size-based':
+                    html = `
+                        <div class="space-y-2">
+                            <label class="block text-slate-300 text-sm mb-1">Premium Plus Prices (Highest tier)</label>
+                            <div class="flex items-center gap-2">
+                                <label class="text-slate-300 text-sm w-16">Small:</label>
+                                <input type="number" id="premium-plus-price-small" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="20">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="text-slate-300 text-sm w-16">Medium:</label>
+                                <input type="number" id="premium-plus-price-medium" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="30">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="text-slate-300 text-sm w-16">Large:</label>
+                                <input type="number" id="premium-plus-price-large" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="40">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="text-slate-300 text-sm w-16">Large+:</label>
+                                <input type="number" id="premium-plus-price-large-plus" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="55">
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'flat-rate':
+                    html = `
+                        <div>
+                            <label class="block text-slate-300 text-sm mb-1">Premium Plus Price ($)</label>
+                            <input type="number" id="premium-plus-price-flat" class="w-full p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="100">
+                        </div>
+                    `;
+                    break;
+                case 'hourly':
+                    html = `
+                        <div class="space-y-2">
+                            <div>
+                                <label class="block text-slate-300 text-sm mb-1">Premium Plus Hourly Rate ($)</label>
+                                <input type="number" id="premium-plus-price-hourly" class="w-full p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="50">
+                            </div>
+                            <div>
+                                <label class="block text-slate-300 text-sm mb-1">Premium Plus Minimum Hours</label>
+                                <input type="number" id="premium-plus-min-hours" class="w-full p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="4" step="0.5">
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'custom':
+                    html = `
+                        <div id="premium-plus-custom-options">
+                            <label class="block text-slate-300 text-sm mb-2">Premium Plus Pricing Options</label>
+                            <div class="space-y-2">
+                                <div class="flex items-center gap-2">
+                                    <input type="text" id="premium-plus-option-name-1" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="Premium plus option name">
+                                    <input type="number" id="premium-plus-option-price-1" class="w-20 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="Price">
+                                </div>
+                            </div>
+                            <button type="button" onclick="addPremiumPlusCustomOption()" class="mt-2 text-xs bg-slate-600 text-white px-3 py-1 rounded hover:bg-slate-500">+ Add Premium Plus Option</button>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            premiumPlusPricingValues.innerHTML = html;
+        }
+
+        function updateDiscountPricingInputs() {
+            const pricingType = document.getElementById('new-service-pricing-type').value;
+            const discountPricingValues = document.getElementById('discount-pricing-values');
+            const isEnabled = document.getElementById('enable-discount-pricing').checked;
+            
+            if (!isEnabled) return;
+            
+            let html = '';
+            
+            switch(pricingType) {
+                case 'size-based':
+                    html = `
+                        <div class="space-y-2">
+                            <label class="block text-slate-300 text-sm mb-1">Discount Prices (Lower than regular)</label>
+                            <div class="flex items-center gap-2">
+                                <label class="text-slate-300 text-sm w-16">Small:</label>
+                                <input type="number" id="discount-price-small" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="8">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="text-slate-300 text-sm w-16">Medium:</label>
+                                <input type="number" id="discount-price-medium" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="12">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="text-slate-300 text-sm w-16">Large:</label>
+                                <input type="number" id="discount-price-large" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="16">
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="text-slate-300 text-sm w-16">Large+:</label>
+                                <input type="number" id="discount-price-large-plus" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="20">
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'flat-rate':
+                    html = `
+                        <div>
+                            <label class="block text-slate-300 text-sm mb-1">Discount Price ($)</label>
+                            <input type="number" id="discount-price-flat" class="w-full p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="40">
+                        </div>
+                    `;
+                    break;
+                case 'hourly':
+                    html = `
+                        <div class="space-y-2">
+                            <div>
+                                <label class="block text-slate-300 text-sm mb-1">Discount Hourly Rate ($)</label>
+                                <input type="number" id="discount-price-hourly" class="w-full p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="20">
+                            </div>
+                            <div>
+                                <label class="block text-slate-300 text-sm mb-1">Discount Minimum Hours</label>
+                                <input type="number" id="discount-min-hours" class="w-full p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="1.5" step="0.5">
+                            </div>
+                        </div>
+                    `;
+                    break;
+                case 'custom':
+                    html = `
+                        <div id="discount-custom-options">
+                            <label class="block text-slate-300 text-sm mb-2">Discount Pricing Options</label>
+                            <div class="space-y-2">
+                                <div class="flex items-center gap-2">
+                                    <input type="text" id="discount-option-name-1" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="Discount option name">
+                                    <input type="number" id="discount-option-price-1" class="w-20 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="Price">
+                                </div>
+                            </div>
+                            <button type="button" onclick="addDiscountCustomOption()" class="mt-2 text-xs bg-slate-600 text-white px-3 py-1 rounded hover:bg-slate-500">+ Add Discount Option</button>
+                        </div>
+                    `;
+                    break;
+            }
+            
+            discountPricingValues.innerHTML = html;
+        }
+
+        function addCustomOption() {
+            const customOptions = document.getElementById('custom-options').querySelector('.space-y-2');
+            const optionCount = customOptions.children.length + 1;
+            
+            const newOption = document.createElement('div');
+            newOption.className = 'flex items-center gap-2';
+            newOption.innerHTML = `
+                <input type="text" id="option-name-${optionCount}" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="Option name">
+                <input type="number" id="option-price-${optionCount}" class="w-20 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="Price">
+                <button type="button" onclick="this.parentElement.remove()" class="text-red-400 hover:text-red-300 text-sm">✕</button>
+            `;
+            
+            customOptions.appendChild(newOption);
+        }
+
+        function addPremiumCustomOption() {
+            const premiumCustomOptions = document.getElementById('premium-custom-options').querySelector('.space-y-2');
+            const optionCount = premiumCustomOptions.children.length + 1;
+            
+            const newOption = document.createElement('div');
+            newOption.className = 'flex items-center gap-2';
+            newOption.innerHTML = `
+                <input type="text" id="premium-option-name-${optionCount}" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="Premium option name">
+                <input type="number" id="premium-option-price-${optionCount}" class="w-20 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="Price">
+                <button type="button" onclick="this.parentElement.remove()" class="text-red-400 hover:text-red-300 text-sm">✕</button>
+            `;
+            
+            premiumCustomOptions.appendChild(newOption);
+        }
+
+        function addPremiumPlusCustomOption() {
+            const premiumPlusCustomOptions = document.getElementById('premium-plus-custom-options').querySelector('.space-y-2');
+            const optionCount = premiumPlusCustomOptions.children.length + 1;
+            
+            const newOption = document.createElement('div');
+            newOption.className = 'flex items-center gap-2';
+            newOption.innerHTML = `
+                <input type="text" id="premium-plus-option-name-${optionCount}" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="Premium plus option name">
+                <input type="number" id="premium-plus-option-price-${optionCount}" class="w-20 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="Price">
+                <button type="button" onclick="this.parentElement.remove()" class="text-red-400 hover:text-red-300 text-sm">✕</button>
+            `;
+            
+            premiumPlusCustomOptions.appendChild(newOption);
+        }
+
+        function addDiscountCustomOption() {
+            const discountCustomOptions = document.getElementById('discount-custom-options').querySelector('.space-y-2');
+            const optionCount = discountCustomOptions.children.length + 1;
+            
+            const newOption = document.createElement('div');
+            newOption.className = 'flex items-center gap-2';
+            newOption.innerHTML = `
+                <input type="text" id="discount-option-name-${optionCount}" class="flex-1 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="Discount option name">
+                <input type="number" id="discount-option-price-${optionCount}" class="w-20 p-2 bg-slate-600 border border-slate-500 rounded text-white text-sm" placeholder="Price">
+                <button type="button" onclick="this.parentElement.remove()" class="text-red-400 hover:text-red-300 text-sm">✕</button>
+            `;
+            
+            discountCustomOptions.appendChild(newOption);
+        }
+
+        function addNewService() {
+            const name = document.getElementById('new-service-name').value.trim();
+            const icon = document.getElementById('new-service-icon').value.trim();
+            const description = document.getElementById('new-service-description').value.trim();
+            const pricingType = document.getElementById('new-service-pricing-type').value;
+            
+            if (!name || !icon || !description) {
+                alert('Please fill in all required fields (Name, Icon, Description)');
+                return;
+            }
+            
+            // Generate unique ID
+            const serviceId = 'custom-' + Date.now();
+            
+            // Collect pricing data based on type
+            let pricingData = {};
+            
+            switch(pricingType) {
+                case 'size-based':
+                    pricingData = {
+                        small: parseInt(document.getElementById('price-small').value) || 10,
+                        medium: parseInt(document.getElementById('price-medium').value) || 15,
+                        large: parseInt(document.getElementById('price-large').value) || 20,
+                        'large-plus': parseInt(document.getElementById('price-large-plus').value) || 25
+                    };
+                    break;
+                case 'flat-rate':
+                    pricingData = {
+                        price: parseInt(document.getElementById('price-flat').value) || 50
+                    };
+                    break;
+                case 'hourly':
+                    pricingData = {
+                        hourlyRate: parseInt(document.getElementById('price-hourly').value) || 25,
+                        minHours: parseFloat(document.getElementById('min-hours').value) || 2
+                    };
+                    break;
+                case 'custom':
+                    pricingData = { options: {} };
+                    const customOptions = document.getElementById('custom-options').querySelectorAll('.space-y-2 > div');
+                    customOptions.forEach((option, index) => {
+                        const nameInput = option.querySelector(`input[id^="option-name-"]`);
+                        const priceInput = option.querySelector(`input[id^="option-price-"]`);
+                        if (nameInput && priceInput && nameInput.value.trim()) {
+                            pricingData.options[nameInput.value.trim()] = parseInt(priceInput.value) || 0;
+                        }
+                    });
+                    break;
+            }
+            
+            // Collect premium pricing data if enabled
+            let premiumPricing = null;
+            const hasPremiumPricing = document.getElementById('enable-premium-pricing').checked;
+            
+            if (hasPremiumPricing) {
+                const premiumOfferName = document.getElementById('premium-offer-name').value.trim();
+                const autoApplyPremium = document.getElementById('auto-apply-premium').checked;
+                
+                let premiumPricingData = {};
+                
+                switch(pricingType) {
+                    case 'size-based':
+                        premiumPricingData = {
+                            small: parseInt(document.getElementById('premium-price-small').value) || pricingData.small + 5,
+                            medium: parseInt(document.getElementById('premium-price-medium').value) || pricingData.medium + 7,
+                            large: parseInt(document.getElementById('premium-price-large').value) || pricingData.large + 10,
+                            'large-plus': parseInt(document.getElementById('premium-price-large-plus').value) || pricingData['large-plus'] + 15
+                        };
+                        break;
+                    case 'flat-rate':
+                        premiumPricingData = {
+                            price: parseInt(document.getElementById('premium-price-flat').value) || pricingData.price + 25
+                        };
+                        break;
+                    case 'hourly':
+                        premiumPricingData = {
+                            hourlyRate: parseInt(document.getElementById('premium-price-hourly').value) || pricingData.hourlyRate + 10,
+                            minHours: parseFloat(document.getElementById('premium-min-hours').value) || pricingData.minHours + 1
+                        };
+                        break;
+                    case 'custom':
+                        premiumPricingData = { options: {} };
+                        const premiumCustomOptions = document.getElementById('premium-custom-options').querySelectorAll('.space-y-2 > div');
+                        premiumCustomOptions.forEach((option, index) => {
+                            const nameInput = option.querySelector(`input[id^="premium-option-name-"]`);
+                            const priceInput = option.querySelector(`input[id^="premium-option-price-"]`);
+                            if (nameInput && priceInput && nameInput.value.trim()) {
+                                premiumPricingData.options[nameInput.value.trim()] = parseInt(priceInput.value) || 0;
+                            }
+                        });
+                        break;
+                }
+                
+                premiumPricing = {
+                    name: premiumOfferName || 'Premium Service',
+                    pricing: premiumPricingData,
+                    autoApply: autoApplyPremium
+                };
+            }
+
+            // Collect premium plus pricing data if enabled
+            let premiumPlusPricing = null;
+            const hasPremiumPlusPricing = document.getElementById('enable-premium-plus-pricing').checked;
+            
+            if (hasPremiumPlusPricing) {
+                const premiumPlusOfferName = document.getElementById('premium-plus-offer-name').value.trim();
+                const autoApplyPremiumPlus = document.getElementById('auto-apply-premium-plus').checked;
+                
+                let premiumPlusPricingData = {};
+                
+                switch(pricingType) {
+                    case 'size-based':
+                        premiumPlusPricingData = {
+                            small: parseInt(document.getElementById('premium-plus-price-small').value) || pricingData.small + 10,
+                            medium: parseInt(document.getElementById('premium-plus-price-medium').value) || pricingData.medium + 15,
+                            large: parseInt(document.getElementById('premium-plus-price-large').value) || pricingData.large + 20,
+                            'large-plus': parseInt(document.getElementById('premium-plus-price-large-plus').value) || pricingData['large-plus'] + 30
+                        };
+                        break;
+                    case 'flat-rate':
+                        premiumPlusPricingData = {
+                            price: parseInt(document.getElementById('premium-plus-price-flat').value) || pricingData.price + 50
+                        };
+                        break;
+                    case 'hourly':
+                        premiumPlusPricingData = {
+                            hourlyRate: parseInt(document.getElementById('premium-plus-price-hourly').value) || pricingData.hourlyRate + 25,
+                            minHours: parseFloat(document.getElementById('premium-plus-min-hours').value) || pricingData.minHours + 2
+                        };
+                        break;
+                    case 'custom':
+                        premiumPlusPricingData = { options: {} };
+                        const premiumPlusCustomOptions = document.getElementById('premium-plus-custom-options').querySelectorAll('.space-y-2 > div');
+                        premiumPlusCustomOptions.forEach((option, index) => {
+                            const nameInput = option.querySelector(`input[id^="premium-plus-option-name-"]`);
+                            const priceInput = option.querySelector(`input[id^="premium-plus-option-price-"]`);
+                            if (nameInput && priceInput && nameInput.value.trim()) {
+                                premiumPlusPricingData.options[nameInput.value.trim()] = parseInt(priceInput.value) || 0;
+                            }
+                        });
+                        break;
+                }
+                
+                premiumPlusPricing = {
+                    name: premiumPlusOfferName || 'Premium Plus Service',
+                    pricing: premiumPlusPricingData,
+                    autoApply: autoApplyPremiumPlus
+                };
+            }
+
+            // Collect discount pricing data if enabled
+            let discountPricing = null;
+            const hasDiscountPricing = document.getElementById('enable-discount-pricing').checked;
+            
+            if (hasDiscountPricing) {
+                const discountOfferName = document.getElementById('discount-offer-name').value.trim();
+                const autoApplyDiscount = document.getElementById('auto-apply-discount').checked;
+                
+                let discountPricingData = {};
+                
+                switch(pricingType) {
+                    case 'size-based':
+                        discountPricingData = {
+                            small: parseInt(document.getElementById('discount-price-small').value) || pricingData.small - 2,
+                            medium: parseInt(document.getElementById('discount-price-medium').value) || pricingData.medium - 3,
+                            large: parseInt(document.getElementById('discount-price-large').value) || pricingData.large - 4,
+                            'large-plus': parseInt(document.getElementById('discount-price-large-plus').value) || pricingData['large-plus'] - 5
+                        };
+                        break;
+                    case 'flat-rate':
+                        discountPricingData = {
+                            price: parseInt(document.getElementById('discount-price-flat').value) || pricingData.price - 10
+                        };
+                        break;
+                    case 'hourly':
+                        discountPricingData = {
+                            hourlyRate: parseInt(document.getElementById('discount-price-hourly').value) || pricingData.hourlyRate - 5,
+                            minHours: parseFloat(document.getElementById('discount-min-hours').value) || Math.max(0.5, pricingData.minHours - 0.5)
+                        };
+                        break;
+                    case 'custom':
+                        discountPricingData = { options: {} };
+                        const discountCustomOptions = document.getElementById('discount-custom-options').querySelectorAll('.space-y-2 > div');
+                        discountCustomOptions.forEach((option, index) => {
+                            const nameInput = option.querySelector(`input[id^="discount-option-name-"]`);
+                            const priceInput = option.querySelector(`input[id^="discount-option-price-"]`);
+                            if (nameInput && priceInput && nameInput.value.trim()) {
+                                discountPricingData.options[nameInput.value.trim()] = parseInt(priceInput.value) || 0;
+                            }
+                        });
+                        break;
+                }
+                
+                discountPricing = {
+                    name: discountOfferName || 'Special Discount',
+                    pricing: discountPricingData,
+                    autoApply: autoApplyDiscount
+                };
+            }
+            
+            // Create service object
+            const newService = {
+                id: serviceId,
+                name: name,
+                icon: icon,
+                description: description,
+                pricingType: pricingType,
+                pricing: pricingData,
+                premiumPricing: premiumPricing,
+                premiumPlusPricing: premiumPlusPricing,
+                discountPricing: discountPricing,
+                active: true
+            };
+            
+            // Add to custom services
+            customServices.push(newService);
+            
+            // Add to main service selection
+            addServiceToUI(newService);
+            
+            // Refresh services list
+            refreshServicesList();
+            
+            // Clear form
+            clearServiceForm();
+            
+            let successMessage = `Service "${name}" added successfully!`;
+            const pricingExtensions = [];
+            if (premiumPricing) pricingExtensions.push('Premium');
+            if (premiumPlusPricing) pricingExtensions.push('Premium Plus');
+            if (discountPricing) pricingExtensions.push('Discount');
+            
+            if (pricingExtensions.length > 0) {
+                successMessage += ` ${pricingExtensions.join(', ')} pricing included!`;
+            }
+            
+            alert(successMessage);
+        }
+
+        function addServiceToUI(service) {
+            const serviceContainer = document.querySelector('.grid.md\\:grid-cols-2.lg\\:grid-cols-3.gap-4');
+            
+            const serviceElement = document.createElement('div');
+            serviceElement.className = 'relative';
+            serviceElement.innerHTML = `
+                <input type="radio" id="${service.id}" name="service" value="${service.id}" class="peer sr-only">
+                <label for="${service.id}" class="block p-6 bg-slate-800/50 rounded-xl border-2 border-transparent peer-checked:border-primary peer-checked:bg-primary/10 cursor-pointer transition-all hover:bg-slate-700/50">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-white font-semibold text-lg">${service.icon} ${service.name}</h3>
+                            <p class="text-slate-300 text-sm mt-1">${service.description}</p>
+                        </div>
+                        <div class="w-5 h-5 border-2 border-slate-400 rounded-full peer-checked:border-primary peer-checked:bg-primary flex items-center justify-center">
+                            <div class="w-2 h-2 bg-white rounded-full opacity-0 peer-checked:opacity-100"></div>
+                        </div>
+                    </div>
+                </label>
+            `;
+            
+            serviceContainer.appendChild(serviceElement);
+            
+            // Add event listener
+            document.getElementById(service.id).addEventListener('change', () => {
+                toggleServiceOptions();
+                updatePrice();
+            });
+        }
+
+        function refreshServicesList() {
+            const servicesList = document.getElementById('current-services-list');
+            
+            if (customServices.length === 0) {
+                servicesList.innerHTML = '<p class="text-slate-400 text-center py-4">No custom services added yet.</p>';
+                return;
+            }
+            
+            servicesList.innerHTML = customServices.map(service => `
+                <div class="bg-slate-700/50 rounded-lg p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-4">
+                        <span class="text-2xl">${service.icon}</span>
+                        <div>
+                            <h4 class="text-white font-medium">${service.name}</h4>
+                            <p class="text-slate-300 text-sm">${service.description}</p>
+                            <p class="text-slate-400 text-xs mt-1">Type: ${service.pricingType.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase())}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="editService('${service.id}')" class="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700">
+                            Edit
+                        </button>
+                        <button onclick="toggleService('${service.id}')" class="bg-${service.active ? 'yellow' : 'green'}-600 text-white px-3 py-1 rounded text-sm hover:bg-${service.active ? 'yellow' : 'green'}-700">
+                            ${service.active ? 'Disable' : 'Enable'}
+                        </button>
+                        <button onclick="deleteService('${service.id}')" class="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700">
+                            Delete
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function clearServiceForm() {
+            document.getElementById('new-service-name').value = '';
+            document.getElementById('new-service-icon').value = '';
+            document.getElementById('new-service-description').value = '';
+            document.getElementById('new-service-pricing-type').value = 'size-based';
+            document.getElementById('enable-premium-pricing').checked = false;
+            document.getElementById('enable-premium-plus-pricing').checked = false;
+            document.getElementById('enable-discount-pricing').checked = false;
+            document.getElementById('premium-offer-name').value = '';
+            document.getElementById('premium-plus-offer-name').value = '';
+            document.getElementById('discount-offer-name').value = '';
+            document.getElementById('auto-apply-premium').checked = false;
+            document.getElementById('auto-apply-premium-plus').checked = false;
+            document.getElementById('auto-apply-discount').checked = false;
+            document.getElementById('premium-pricing-inputs').classList.add('hidden');
+            document.getElementById('premium-plus-pricing-inputs').classList.add('hidden');
+            document.getElementById('discount-pricing-inputs').classList.add('hidden');
+            updatePricingInputs();
+        }
+
+        function editService(serviceId) {
+            const service = customServices.find(s => s.id === serviceId);
+            if (!service) return;
+            
+            // Fill form with service data
+            document.getElementById('new-service-name').value = service.name;
+            document.getElementById('new-service-icon').value = service.icon;
+            document.getElementById('new-service-description').value = service.description;
+            document.getElementById('new-service-pricing-type').value = service.pricingType;
+            
+            updatePricingInputs();
+            
+            // Fill pricing data
+            setTimeout(() => {
+                switch(service.pricingType) {
+                    case 'size-based':
+                        if (document.getElementById('price-small')) document.getElementById('price-small').value = service.pricing.small;
+                        if (document.getElementById('price-medium')) document.getElementById('price-medium').value = service.pricing.medium;
+                        if (document.getElementById('price-large')) document.getElementById('price-large').value = service.pricing.large;
+                        if (document.getElementById('price-large-plus')) document.getElementById('price-large-plus').value = service.pricing['large-plus'];
+                        break;
+                    case 'flat-rate':
+                        if (document.getElementById('price-flat')) document.getElementById('price-flat').value = service.pricing.price;
+                        break;
+                    case 'hourly':
+                        if (document.getElementById('price-hourly')) document.getElementById('price-hourly').value = service.pricing.hourlyRate;
+                        if (document.getElementById('min-hours')) document.getElementById('min-hours').value = service.pricing.minHours;
+                        break;
+                }
+            }, 100);
+            
+            // Remove the service temporarily for editing
+            deleteService(serviceId, false);
+            
+            alert('Service loaded for editing. Make your changes and click "Add Service" to save.');
+        }
+
+        function toggleService(serviceId) {
+            const service = customServices.find(s => s.id === serviceId);
+            if (!service) return;
+            
+            service.active = !service.active;
+            
+            // Update UI element
+            const serviceElement = document.getElementById(serviceId);
+            if (serviceElement) {
+                if (service.active) {
+                    serviceElement.parentElement.style.display = 'block';
+                } else {
+                    serviceElement.parentElement.style.display = 'none';
+                    if (serviceElement.checked) {
+                        // If this service was selected, select the first available service
+                        document.querySelector('input[name="service"]:not([style*="display: none"])').checked = true;
+                        toggleServiceOptions();
+                        updatePrice();
+                    }
+                }
+            }
+            
+            refreshServicesList();
+        }
+
+        function deleteService(serviceId, confirm = true) {
+            if (confirm && !window.confirm('Are you sure you want to delete this service? This action cannot be undone.')) {
+                return;
+            }
+            
+            // Remove from custom services array
+            customServices = customServices.filter(s => s.id !== serviceId);
+            
+            // Remove from UI
+            const serviceElement = document.getElementById(serviceId);
+            if (serviceElement) {
+                const wasSelected = serviceElement.checked;
+                serviceElement.parentElement.remove();
+                
+                // If this service was selected, select the first available service
+                if (wasSelected) {
+                    const firstService = document.querySelector('input[name="service"]');
+                    if (firstService) {
+                        firstService.checked = true;
+                        toggleServiceOptions();
+                        updatePrice();
+                    }
+                }
+            }
+            
+            refreshServicesList();
+            
+            if (confirm) {
+                alert('Service deleted successfully.');
+            }
+        }
+
+        // Add event listener for pricing type changes
+        document.addEventListener('DOMContentLoaded', function() {
+            const pricingTypeSelect = document.getElementById('new-service-pricing-type');
+            if (pricingTypeSelect) {
+                pricingTypeSelect.addEventListener('change', updatePricingInputs);
+                updatePricingInputs(); // Initialize
+            }
+            
+            // Add event listeners for pricing checkboxes
+            const premiumPricingCheckbox = document.getElementById('enable-premium-pricing');
+            if (premiumPricingCheckbox) {
+                premiumPricingCheckbox.addEventListener('change', togglePremiumPricing);
+            }
+            
+            const premiumPlusPricingCheckbox = document.getElementById('enable-premium-plus-pricing');
+            if (premiumPlusPricingCheckbox) {
+                premiumPlusPricingCheckbox.addEventListener('change', togglePremiumPlusPricing);
+            }
+            
+            const discountPricingCheckbox = document.getElementById('enable-discount-pricing');
+            if (discountPricingCheckbox) {
+                discountPricingCheckbox.addEventListener('change', toggleDiscountPricing);
+            }
+            
+            // Initialize services list
+            refreshServicesList();
+        });
+
+        // Pricing Tiers Display Functions
+        function showPricingTiers(pricingOptions, autoAppliedPrice, autoAppliedName, baseName) {
+            const pricingTiersSection = document.getElementById('pricing-tiers-section');
+            const pricingTiersContainer = document.getElementById('pricing-tiers-container');
+            
+            // Show the section
+            pricingTiersSection.classList.remove('hidden');
+            
+            // Clear existing content
+            pricingTiersContainer.innerHTML = '';
+            
+            // Add auto-applied tier if it exists
+            if (autoAppliedName !== 'Regular') {
+                const autoAppliedTier = createPricingTier({
+                    name: autoAppliedName,
+                    price: autoAppliedPrice,
+                    type: 'auto-applied'
+                }, true);
+                pricingTiersContainer.appendChild(autoAppliedTier);
+            }
+            
+            // Add all other pricing options
+            pricingOptions.forEach(option => {
+                const tier = createPricingTier(option, false);
+                pricingTiersContainer.appendChild(tier);
+            });
+        }
+        
+        function hidePricingTiers() {
+            const pricingTiersSection = document.getElementById('pricing-tiers-section');
+            pricingTiersSection.classList.add('hidden');
+        }
+        
+        function createPricingTier(option, isAutoApplied) {
+            const tierDiv = document.createElement('div');
+            
+            // Determine styling based on tier type
+            let borderColor = 'border-slate-600';
+            let bgColor = 'bg-slate-800/30';
+            let badgeColor = 'bg-slate-600';
+            let badgeText = '';
+            let icon = '';
+            
+            switch(option.type) {
+                case 'discount':
+                    borderColor = 'border-green-500';
+                    bgColor = 'bg-green-600/10';
+                    badgeColor = 'bg-green-600';
+                    badgeText = '🏷️ DISCOUNT';
+                    icon = '💰';
+                    break;
+                case 'regular':
+                    borderColor = 'border-blue-500';
+                    bgColor = 'bg-blue-600/10';
+                    badgeColor = 'bg-blue-600';
+                    badgeText = '⭐ STANDARD';
+                    icon = '🛠️';
+                    break;
+                case 'premium':
+                    borderColor = 'border-amber-500';
+                    bgColor = 'bg-amber-600/10';
+                    badgeColor = 'bg-amber-600';
+                    badgeText = '⭐ PREMIUM';
+                    icon = '✨';
+                    break;
+                case 'premium-plus':
+                    borderColor = 'border-purple-500';
+                    bgColor = 'bg-purple-600/10';
+                    badgeColor = 'bg-purple-600';
+                    badgeText = '💎 PREMIUM+';
+                    icon = '👑';
+                    break;
+                case 'auto-applied':
+                    borderColor = 'border-primary';
+                    bgColor = 'bg-primary/10';
+                    badgeColor = 'bg-primary';
+                    badgeText = '✅ APPLIED';
+                    icon = '🎯';
+                    break;
+            }
+            
+            // Create unique ID for this pricing tier
+            const tierId = `pricing-tier-${option.type}-${Date.now()}`;
+            
+            // Make it selectable if not auto-applied
+            if (isAutoApplied) {
+                tierDiv.className = `relative p-6 rounded-xl border-2 ${borderColor} ${bgColor} transition-all`;
+            } else {
+                tierDiv.className = `relative p-6 rounded-xl border-2 ${borderColor} ${bgColor} transition-all hover:scale-105 cursor-pointer`;
+                tierDiv.onclick = () => selectPricingTier(option);
+            }
+            
+            tierDiv.innerHTML = `
+                <div class="text-center">
+                    <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                        <span class="px-3 py-1 text-xs font-bold text-white ${badgeColor} rounded-full">
+                            ${badgeText}
+                        </span>
+                    </div>
+                    <div class="text-3xl mb-3 mt-2">${icon}</div>
+                    <h3 class="text-white font-bold text-lg mb-2">${option.name}</h3>
+                    <div class="text-3xl font-bold text-white mb-4">$${option.price}</div>
+                    ${isAutoApplied ? 
+                        '<p class="text-slate-300 text-sm">This pricing is automatically applied to your service</p>' : 
+                        '<p class="text-slate-300 text-sm">Click to add/remove this pricing option</p>'
+                    }
+                    ${!isAutoApplied ? '<div class="mt-3"><button class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-lg font-medium transition-colors">Add/Remove Option</button></div>' : ''}
+                </div>
+            `;
+            
+            return tierDiv;
+        }
+
+        // Pricing tier selection - now supports multiple selections
+        let selectedPricingTiers = [];
+        
+        function selectPricingTier(option) {
+            // Check if this tier is already selected
+            const existingIndex = selectedPricingTiers.findIndex(tier => tier.name === option.name && tier.type === option.type);
+            
+            if (existingIndex !== -1) {
+                // Remove if already selected
+                selectedPricingTiers.splice(existingIndex, 1);
+                event.currentTarget.classList.remove('ring-4', 'ring-primary', 'ring-opacity-50');
+                
+                // Show deselection message
+                showSelectionMessage(`❌ Removed: ${option.name}`, 'bg-red-600');
+            } else {
+                // Add to selection
+                selectedPricingTiers.push(option);
+                event.currentTarget.classList.add('ring-4', 'ring-primary', 'ring-opacity-50');
+                
+                // Show selection message
+                showSelectionMessage(`✅ Added: ${option.name} - $${option.price}`, 'bg-primary');
+            }
+            
+            // Update the main price display
+            updatePriceWithSelections();
+        }
+        
+        function updatePriceWithSelections() {
+            if (selectedPricingTiers.length === 0) {
+                // No selections, show original price calculation
+                updatePrice();
+                return;
+            }
+            
+            if (selectedPricingTiers.length === 1) {
+                // Single selection
+                const selected = selectedPricingTiers[0];
+                document.getElementById('total-price').textContent = `$${selected.price}`;
+                document.getElementById('price-breakdown').textContent = `Selected: ${selected.name} - $${selected.price}`;
+            } else {
+                // Multiple selections - show total and breakdown
+                const totalPrice = selectedPricingTiers.reduce((sum, tier) => sum + tier.price, 0);
+                const tierNames = selectedPricingTiers.map(tier => `${tier.name} ($${tier.price})`).join(' + ');
+                
+                document.getElementById('total-price').textContent = `$${totalPrice}`;
+                document.getElementById('price-breakdown').textContent = `Selected: ${tierNames}`;
+            }
+        }
+        
+        function showSelectionMessage(message, bgClass) {
+            const confirmationDiv = document.createElement('div');
+            confirmationDiv.className = `fixed top-4 right-4 ${bgClass} text-white px-6 py-3 rounded-lg shadow-lg z-50 transition-all`;
+            confirmationDiv.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <span>${message}</span>
+                </div>
+            `;
+            document.body.appendChild(confirmationDiv);
+            
+            // Remove confirmation after 3 seconds
+            setTimeout(() => {
+                confirmationDiv.remove();
+            }, 3000);
+        }
+
+        // Text Visibility Functions
+        function applyTextVisibility() {
+            // Header Section
+            const showSiteTitle = document.getElementById('show-site-title').checked;
+            const showSiteDescription = document.getElementById('show-site-description').checked;
+            
+            document.getElementById('site-title').style.display = showSiteTitle ? 'block' : 'none';
+            document.getElementById('site-description').style.display = showSiteDescription ? 'block' : 'none';
+            
+            // Step Numbers and Titles
+            const showStepNumbers = document.getElementById('show-step-numbers').checked;
+            const showStepTitles = document.getElementById('show-step-titles').checked;
+            
+            // Hide/show step numbers (numbered circles)
+            document.querySelectorAll('.w-8.h-8.bg-primary.rounded-full').forEach(stepNumber => {
+                stepNumber.style.display = showStepNumbers ? 'flex' : 'none';
+            });
+            
+            // Hide/show step titles
+            const stepTitles = [
+                'Select Your Service',
+                'Choose Lawn Size', 
+                'Vehicle Details',
+                'Weeding Level',
+                'Your Address',
+                'Preferred Schedule (Optional)'
+            ];
+            
+            document.querySelectorAll('h2.text-2xl.font-bold.text-white').forEach((title, index) => {
+                if (stepTitles.some(stepTitle => title.textContent.includes(stepTitle))) {
+                    // Keep the step number but hide the text if needed
+                    if (!showStepTitles) {
+                        const textNodes = Array.from(title.childNodes).filter(node => node.nodeType === Node.TEXT_NODE);
+                        textNodes.forEach(node => {
+                            node.textContent = '';
+                        });
+                    } else {
+                        // Restore original text if hidden
+                        const stepIndex = stepTitles.findIndex(stepTitle => title.innerHTML.includes(stepTitle.split(' ')[0]));
+                        if (stepIndex !== -1) {
+                            const stepNumber = title.querySelector('.w-8.h-8.bg-primary.rounded-full');
+                            if (stepNumber) {
+                                title.innerHTML = '';
+                                title.appendChild(stepNumber);
+                                title.appendChild(document.createTextNode(stepTitles[stepIndex]));
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // Service Descriptions
+            const showServiceDescriptions = document.getElementById('show-service-descriptions').checked;
+            document.querySelectorAll('p.text-slate-300.text-sm.mt-1').forEach(desc => {
+                if (desc.closest('label[for*="mowing"], label[for*="weeding"], label[for*="car"], label[for*="full"]')) {
+                    desc.style.display = showServiceDescriptions ? 'block' : 'none';
+                }
+            });
+            
+            // Price Breakdown
+            const showPriceBreakdown = document.getElementById('show-price-breakdown').checked;
+            document.getElementById('price-breakdown').style.display = showPriceBreakdown ? 'block' : 'none';
+            
+            // Quote Description
+            const showQuoteDescription = document.getElementById('show-quote-description').checked;
+            const quoteDescElement = document.querySelector('p.text-slate-400.text-sm.mt-4');
+            if (quoteDescElement) {
+                quoteDescElement.style.display = showQuoteDescription ? 'block' : 'none';
+            }
+            
+            // Feature Boxes
+            const showFeatureBoxes = document.getElementById('show-feature-boxes').checked;
+            const showFeatureTitles = document.getElementById('show-feature-titles').checked;
+            const showFeatureDescriptions = document.getElementById('show-feature-descriptions').checked;
+            
+            const featureBoxes = document.querySelectorAll('.max-w-4xl.mx-auto.mt-12.grid.md\\:grid-cols-3 > div');
+            featureBoxes.forEach(box => {
+                box.style.display = showFeatureBoxes ? 'block' : 'none';
+                
+                if (showFeatureBoxes) {
+                    const title = box.querySelector('h3');
+                    const description = box.querySelector('p');
+                    
+                    if (title) title.style.display = showFeatureTitles ? 'block' : 'none';
+                    if (description) description.style.display = showFeatureDescriptions ? 'block' : 'none';
+                }
+            });
+            
+            // Form Labels
+            const showFormLabels = document.getElementById('show-form-labels').checked;
+            document.querySelectorAll('label.block.text-white.font-medium, label.block.text-white.font-medium.mb-2, label.block.text-white.font-medium.mb-3').forEach(label => {
+                if (!label.closest('.admin-panel, #admin-panel')) {
+                    label.style.display = showFormLabels ? 'block' : 'none';
+                }
+            });
+            
+            // Form Help Text
+            const showFormDescriptions = document.getElementById('show-form-descriptions').checked;
+            document.querySelectorAll('p.text-slate-400.text-sm, p.text-slate-300.text-xs.mt-1').forEach(helpText => {
+                if (!helpText.closest('.admin-panel, #admin-panel') && !helpText.closest('label')) {
+                    helpText.style.display = showFormDescriptions ? 'block' : 'none';
+                }
+            });
+            
+            // Input Placeholders
+            const showPlaceholders = document.getElementById('show-placeholders').checked;
+            document.querySelectorAll('input[placeholder], textarea[placeholder], select').forEach(input => {
+                if (!input.closest('.admin-panel, #admin-panel')) {
+                    if (showPlaceholders) {
+                        if (input.dataset.originalPlaceholder) {
+                            input.placeholder = input.dataset.originalPlaceholder;
+                        }
+                    } else {
+                        if (!input.dataset.originalPlaceholder) {
+                            input.dataset.originalPlaceholder = input.placeholder;
+                        }
+                        input.placeholder = '';
+                    }
+                }
+            });
+            
+            // Size Descriptions (sq ft)
+            const showSizeDescriptions = document.getElementById('show-size-descriptions').checked;
+            document.querySelectorAll('p.text-slate-300.text-xs.mt-1').forEach(sizeDesc => {
+                if (sizeDesc.textContent.includes('sq ft') || sizeDesc.textContent.includes('Up to') || sizeDesc.textContent.includes('000')) {
+                    sizeDesc.style.display = showSizeDescriptions ? 'block' : 'none';
+                }
+            });
+            
+            // Vehicle Descriptions
+            const showVehicleDescriptions = document.getElementById('show-vehicle-descriptions').checked;
+            document.querySelectorAll('div.text-slate-300.text-sm').forEach(vehicleDesc => {
+                if (vehicleDesc.textContent.includes('Cars,') || vehicleDesc.textContent.includes('SUVs,') || 
+                    vehicleDesc.textContent.includes('Vans,') || vehicleDesc.textContent.includes('Regular dust') || 
+                    vehicleDesc.textContent.includes('Mud,')) {
+                    vehicleDesc.style.display = showVehicleDescriptions ? 'block' : 'none';
+                }
+            });
+            
+            showVisibilityMessage('✅ Text visibility settings applied successfully!', 'bg-green-600');
+        }
+        
+        function showAllText() {
+            // Check all checkboxes
+            document.querySelectorAll('#content-customize input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = true;
+            });
+            
+            // Apply the changes
+            applyTextVisibility();
+            
+            showVisibilityMessage('👁️ All text elements are now visible!', 'bg-blue-600');
+        }
+        
+        function hideAllText() {
+            // Uncheck all checkboxes
+            document.querySelectorAll('#content-customize input[type="checkbox"]').forEach(checkbox => {
+                checkbox.checked = false;
+            });
+            
+            // Apply the changes
+            applyTextVisibility();
+            
+            showVisibilityMessage('🙈 All text elements are now hidden!', 'bg-red-600');
+        }
+        
+        function showVisibilityMessage(message, bgClass) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `fixed top-4 left-1/2 transform -translate-x-1/2 ${bgClass} text-white px-6 py-3 rounded-lg shadow-lg z-50 transition-all`;
+            messageDiv.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <span>${message}</span>
+                </div>
+            `;
+            document.body.appendChild(messageDiv);
+            
+            // Remove message after 3 seconds
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 3000);
+        }
+
+        // Initialize
+        toggleServiceOptions();
+        updatePrice();
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9d49c5bc841d2d60',t:'MTc3MjIxNzIyNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
